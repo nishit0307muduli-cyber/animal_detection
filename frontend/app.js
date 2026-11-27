@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   RailGuard AI — app.js
+   RailVision AI — app.js
    Handles: image upload, video upload, webcam capture,
             WebSocket streaming, history, stats, alerts
    ───────────────────────────────────────────────────────────── */

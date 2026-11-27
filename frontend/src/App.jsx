@@ -62,14 +62,14 @@ export default function App() {
 
   // ── Sound alert setting ───────────────────────────────────
   const [soundEnabled, setSoundEnabled] = useState(() => {
-    const saved = localStorage.getItem('railguard_sound')
+    const saved = localStorage.getItem('railvision_sound') ?? localStorage.getItem('railguard_sound')
     return saved !== null ? saved === 'true' : true
   })
 
   const toggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev
-      localStorage.setItem('railguard_sound', String(next))
+      localStorage.setItem('railvision_sound', String(next))
       if (next) playSound('ping', true)
       return next
     })
@@ -105,7 +105,7 @@ export default function App() {
   // ── Persistent History (localStorage) ─────────────────────
   const [history, setHistory] = useState(() => {
     try {
-      const saved = localStorage.getItem('railguard_history')
+      const saved = localStorage.getItem('railvision_history') || localStorage.getItem('railguard_history')
       return saved ? JSON.parse(saved) : []
     } catch {
       return []
@@ -114,7 +114,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('railguard_history', JSON.stringify(history.slice(0, 100)))
+      localStorage.setItem('railvision_history', JSON.stringify(history.slice(0, 100)))
     } catch (e) {
       console.warn('Could not save history to localStorage', e)
     }

@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-// Get configured backend URL from localStorage, env, or relative path
+// Get configured backend URL from localStorage (RailVision AI), env, or relative path
 export const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
-    const custom = localStorage.getItem('railguard_api_url')
+    const custom = localStorage.getItem('railvision_api_url') || localStorage.getItem('railguard_api_url')
     if (custom && custom.trim()) {
       return custom.trim().replace(/\/$/, '')
     }
@@ -17,9 +17,10 @@ export const getApiBaseUrl = () => {
 export const setApiBaseUrl = (url) => {
   if (typeof window !== 'undefined') {
     if (!url || !url.trim()) {
+      localStorage.removeItem('railvision_api_url')
       localStorage.removeItem('railguard_api_url')
     } else {
-      localStorage.setItem('railguard_api_url', url.trim().replace(/\/$/, ''))
+      localStorage.setItem('railvision_api_url', url.trim().replace(/\/$/, ''))
     }
   }
 }

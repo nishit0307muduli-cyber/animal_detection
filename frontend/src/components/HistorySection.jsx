@@ -88,7 +88,7 @@ export default function HistorySection({ history = [], onClear, isFullView = fal
     const encodedUri = encodeURI(csvContent)
     const link = document.createElement('a')
     link.setAttribute('href', encodedUri)
-    link.setAttribute('download', `railguard_audit_log_${Date.now()}.csv`)
+    link.setAttribute('download', `railvision_audit_log_${Date.now()}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -100,7 +100,7 @@ export default function HistorySection({ history = [], onClear, isFullView = fal
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `railguard_audit_log_${Date.now()}.json`
+    a.download = `railvision_audit_log_${Date.now()}.json`
     a.click()
     URL.revokeObjectURL(url)
   }

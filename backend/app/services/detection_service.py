@@ -53,7 +53,7 @@ def _alert_message(alert_level: str) -> str:
         return "⚠️ ALERT: Animal detected in the railway track danger zone!"
     if alert_level == "warning":
         return "Animal detected outside the configured danger zone."
-    return "No supported animals detected."
+    return "No animals are detected."
 
 
 class DetectionService:

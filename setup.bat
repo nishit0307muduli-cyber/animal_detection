@@ -1,7 +1,7 @@
 @echo off
-title RailGuard AI — Setup
+title RailVision AI — Setup
 echo ================================================
-echo   RailGuard AI - Animal Detection System
+echo   RailVision AI - Autonomous Railway Safety Platform
 echo   Setting up Python environment...
 echo ================================================
 

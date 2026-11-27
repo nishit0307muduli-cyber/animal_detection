@@ -1,7 +1,7 @@
 @echo off
-title RailGuard AI — Server
+title RailVision AI — Server
 echo ================================================
-echo   RailGuard AI - Animal Detection System
+echo   RailVision AI - Autonomous Railway Safety Platform
 echo   Starting server on http://localhost:8000
 echo ================================================
 echo.
