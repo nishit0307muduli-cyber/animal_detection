@@ -682,6 +682,39 @@ export default function LiveCameraSection({
         )}
       </div>
 
+      {/* Live Detected Targets Banner */}
+      {isStreaming && liveDetections.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 p-3 bg-navy-950/70 rounded-xl border border-navy-800 animate-fade-in font-mono text-xs">
+          <span className="text-slate-400 text-[11px] font-bold flex items-center gap-1.5 mr-1">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            LIVE DETECTIONS ({liveDetections.length}):
+          </span>
+          {liveDetections.map((d, i) => (
+            <span
+              key={i}
+              className={`py-1 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${
+                d.in_danger_zone
+                  ? 'bg-red-500/20 text-red-300 border-red-500/50 shadow-glow-red animate-pulse'
+                  : 'bg-blue-500/15 text-cyan-300 border-blue-500/30'
+              }`}
+            >
+              <span>{d.label === 'elephant' ? '🐘' : d.label === 'cow' ? '🐄' : d.label === 'dog' ? '🐕' : '🐾'}</span>
+              <span className="uppercase">{d.label}</span>
+              <span className="text-[10px] font-normal opacity-80">{(d.confidence * 100).toFixed(0)}%</span>
+              {d.in_danger_zone ? (
+                <span className="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-black tracking-wider">
+                  ⚠️ DANGER ZONE
+                </span>
+              ) : (
+                <span className="text-[9px] text-slate-400 font-normal">
+                  Perimeter
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Live Stream Telemetry Footer */}
       {isStreaming && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-xs">

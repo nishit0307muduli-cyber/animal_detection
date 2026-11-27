@@ -122,6 +122,8 @@ export default function App() {
   }, [history])
 
   const [dismissAlert, setDismissAlert] = useState(false)
+  const [liveAlert, setLiveAlert] = useState({ level: 'none', message: '' })
+  const lastLiveAlertRef = useRef('none')
 
   // ── Handle Demo Scenario Selection ────────────────────────
   const handleSelectDemo = useCallback((demo) => {
@@ -384,26 +386,39 @@ export default function App() {
 
               {/* LIVE CAMERA MODE */}
               {activeTab === 'live' ? (
-                <LiveCameraSection
-                  settings={settings}
-                  backendOnline={backendOnline}
-                  soundEnabled={soundEnabled}
-                  onAlertChange={(lvl, msg) => {
-                    if (lvl === 'danger' || lvl === 'warning') {
-                      setHistory((prev) => [
-                        {
-                          id: Date.now(),
-                          filename: 'Live Camera Optical Feed',
-                          type: 'live',
-                          timestamp: new Date().toISOString(),
-                          alertLevel: lvl,
-                          count: 1,
-                        },
-                        ...prev.slice(0, 99),
-                      ])
-                    }
-                  }}
-                />
+                <div className="space-y-4">
+                  {liveAlert.level !== 'none' && (
+                    <AlertSection
+                      alertLevel={liveAlert.level}
+                      alertMessage={liveAlert.message}
+                      onDismiss={() => setLiveAlert({ level: 'none', message: '' })}
+                    />
+                  )}
+                  <LiveCameraSection
+                    settings={settings}
+                    backendOnline={backendOnline}
+                    soundEnabled={soundEnabled}
+                    onAlertChange={(lvl, msg) => {
+                      setLiveAlert({ level: lvl, message: msg })
+                      if (lvl !== lastLiveAlertRef.current) {
+                        lastLiveAlertRef.current = lvl
+                        if (lvl === 'danger' || lvl === 'warning') {
+                          setHistory((prev) => [
+                            {
+                              id: Date.now(),
+                              filename: 'Live Camera Optical Feed',
+                              type: 'live',
+                              timestamp: new Date().toISOString(),
+                              alertLevel: lvl,
+                              count: 1,
+                            },
+                            ...prev.slice(0, 99),
+                          ])
+                        }
+                      }
+                    }}
+                  />
+                </div>
               ) : (
                 <>
                   {/* Emergency Alert Banner */}

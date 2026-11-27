@@ -14,6 +14,9 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
   const [isBraking, setIsBraking] = useState(false)
   const [scenarioIdx, setScenarioIdx] = useState(0) // 0: Elephant, 1: Cattle, 2: Dog, 3: Clear
   const [hornActive, setHornActive] = useState(false)
+  const [beeActive, setBeeActive] = useState(false)
+  const [ultrasonicActive, setUltrasonicActive] = useState(false)
+  const [deterrentStatus, setDeterrentStatus] = useState(null)
   const [kavachAck, setKavachAck] = useState(false)
   const [obstacleDistance, setObstacleDistance] = useState(1850) // meters ahead
 
@@ -67,13 +70,51 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
   const handleHorn = () => {
     setHornActive(true)
     playSound('horn', soundEnabled)
+    setDeterrentStatus("🎺 High-Intensity Dual-Tone Locomotive Air Horn sounded.")
     setTimeout(() => setHornActive(false), 900)
+  }
+
+  // Handle Indian Railways "Plan Bee" Acoustic Deterrent
+  const handleBeeSound = () => {
+    setBeeActive(true)
+    playSound('bee', soundEnabled)
+    setDeterrentStatus("🐝 'Plan Bee' Active: Broadcasting honey bee swarm acoustic deterrent (220 Hz modulated). Elephants retreating into forest.")
+    setTimeout(() => {
+      setBeeActive(false)
+    }, 1800)
+    // If elephant scenario is active, simulate elephants clearing track after 2.5s
+    if (scenarioIdx === 0) {
+      setTimeout(() => {
+        setDeterrentStatus("✅ Track Cleared: Elephant herd successfully retreated off ballast path into forest! Track line speed authorized.")
+        setScenarioIdx(3) // Switch to Clear Track!
+        setObstacleDistance(2400)
+      }, 2600)
+    }
+  }
+
+  // Handle High-Frequency Ultrasonic Repellent Pulse
+  const handleUltrasonicSound = () => {
+    setUltrasonicActive(true)
+    playSound('ultrasonic', soundEnabled)
+    setDeterrentStatus("🔊 Ultrasonic Pulse Active: Broadcasting high-frequency sweep (2.8–4.4 kHz) to disperse cattle/canines.")
+    setTimeout(() => {
+      setUltrasonicActive(false)
+    }, 1200)
+    // If cattle or dog scenario is active, simulate clearing track after 2s
+    if (scenarioIdx === 1 || scenarioIdx === 2) {
+      setTimeout(() => {
+        setDeterrentStatus("✅ Embankment Cleared: Animals dispersed off track corridor. Normal traction restored.")
+        setScenarioIdx(3)
+        setObstacleDistance(2400)
+      }, 2000)
+    }
   }
 
   // Handle Emergency Brake Press
   const handleEmergencyBrake = () => {
     setIsBraking(true)
     playSound('brake', soundEnabled)
+    setDeterrentStatus("🛑 Emergency Service Brake Applied: Full pneumatic cylinder pressure vented. Smooth stopping curve active.")
   }
 
   // Reset / Line Clear
@@ -81,6 +122,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
     setIsBraking(false)
     setSpeed(targetSpeed)
     setKavachAck(false)
+    setDeterrentStatus(null)
   }
 
   return (
@@ -165,10 +207,39 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
         </div>
 
         {/* Tactical In-Cab Driver Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+          {/* Plan Bee Deterrent Button */}
+          <button
+            onClick={handleBeeSound}
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+              beeActive
+                ? 'bg-amber-400 text-slate-950 scale-105 shadow-glow-amber animate-bounce'
+                : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 hover:bg-yellow-500/30'
+            }`}
+            title="Trigger Indian Railways 'Plan Bee' Honey Bee Swarm Bio-Acoustic Deterrent to disperse elephants"
+          >
+            <span>🐝</span>
+            <span>{beeActive ? 'PLAN BEE ACTIVE…' : 'PLAN BEE (SWARM)'}</span>
+          </button>
+
+          {/* Ultrasonic Pulse Button */}
+          <button
+            onClick={handleUltrasonicSound}
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+              ultrasonicActive
+                ? 'bg-cyan-400 text-slate-950 scale-105 shadow-glow-cyan'
+                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25'
+            }`}
+            title="Broadcast Ultrasonic Acoustic Pulse (2.8–4.4 kHz) for Cattle and Canines"
+          >
+            <span>🔊</span>
+            <span>{ultrasonicActive ? 'ULTRASONIC PULSE…' : 'ULTRASONIC PULSE'}</span>
+          </button>
+
+          {/* Locomotive Train Horn */}
           <button
             onClick={handleHorn}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
               hornActive
                 ? 'bg-amber-400 text-slate-950 scale-105 shadow-glow-amber'
                 : 'bg-navy-800 text-amber-300 border border-amber-500/40 hover:bg-navy-700'
@@ -176,14 +247,14 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
             title="Sound High-Intensity Dual-Tone Locomotive Wildlife Deterrent Horn"
           >
             <Volume2 className={`w-4 h-4 ${hornActive ? 'animate-ping' : ''}`} />
-            <span>{hornActive ? '🎺 HORN BLASTING…' : '🎺 SOUND HORN'}</span>
+            <span>{hornActive ? '🎺 HORN BLASTING…' : '🎺 AIR HORN'}</span>
           </button>
 
           {hasDanger && (
             <button
               onClick={handleEmergencyBrake}
               disabled={speed === 0 || isBraking}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-glow-red active:scale-95 ${
+              className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-glow-red active:scale-95 ${
                 isBraking
                   ? 'bg-red-700 text-white animate-pulse'
                   : 'bg-red-600 hover:bg-red-500 text-white'
@@ -191,17 +262,17 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
               title="Apply Emergency Pneumatic Air Brakes"
             >
               <ShieldAlert className="w-4 h-4" />
-              <span>{isBraking ? '🛑 BRAKING IN PROGRESS…' : '🛑 APPLY SERVICE BRAKE'}</span>
+              <span>{isBraking ? '🛑 BRAKING…' : '🛑 SERVICE BRAKE'}</span>
             </button>
           )}
 
           {speed === 0 && (
             <button
               onClick={() => handleAccelerate(120)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold font-mono bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center gap-2 shadow-glow-green"
+              className="px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center gap-2 shadow-glow-green"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>RELEASE BRAKES (RESUME)</span>
+              <span>RELEASE BRAKES</span>
             </button>
           )}
 
@@ -216,6 +287,22 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
           )}
         </div>
       </div>
+
+      {/* Real-Time Wildlife Deterrent Acoustic Feedback Ribbon */}
+      {deterrentStatus && (
+        <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-mono text-amber-200 flex items-center justify-between shadow-lg animate-fade-in">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+            <span className="font-semibold">{deterrentStatus}</span>
+          </div>
+          <button
+            onClick={() => setDeterrentStatus(null)}
+            className="text-slate-400 hover:text-white text-xs px-2"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* ── Main Dual Telemetry Columns: Speedometer & Stopping Distance + Forward Track Cam ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

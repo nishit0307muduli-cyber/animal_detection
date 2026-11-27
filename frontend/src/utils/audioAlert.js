@@ -104,6 +104,48 @@ export function playSound(type = 'ping', enabled = true) {
         osc.start(now)
         osc.stop(now + duration)
       })
+    } else if (type === 'bee') {
+      // Indian Railways "Plan Bee" Acoustic Deterrent (Buzzing Honey Bee Swarm)
+      // Elephants have natural terror of bee swarms stinging sensitive eyes/trunks
+      const duration = 1.6
+      const masterGain = ctx.createGain()
+      masterGain.gain.setValueAtTime(0.01, now)
+      masterGain.gain.linearRampToValueAtTime(0.22, now + 0.08)
+      masterGain.gain.setValueAtTime(0.22, now + duration - 0.2)
+      masterGain.gain.linearRampToValueAtTime(0.001, now + duration)
+      masterGain.connect(ctx.destination)
+
+      // Swarm multi-frequency cluster (190Hz, 208Hz, 225Hz, 245Hz, 380Hz harmonic)
+      const beeFreqs = [190, 208, 225, 245, 380]
+      beeFreqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator()
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(freq, now)
+        osc.frequency.linearRampToValueAtTime(freq + (idx % 2 === 0 ? 9 : -9), now + duration / 2)
+        osc.frequency.linearRampToValueAtTime(freq, now + duration)
+        osc.connect(masterGain)
+        osc.start(now)
+        osc.stop(now + duration)
+      })
+    } else if (type === 'ultrasonic') {
+      // High-Frequency Wildlife Deterrent Pulse (Rapid acoustic sweep pulses for cattle/dogs)
+      const pulses = 5
+      const pulseDuration = 0.12
+      const gap = 0.05
+      for (let i = 0; i < pulses; i++) {
+        const pStart = now + i * (pulseDuration + gap)
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(2800, pStart)
+        osc.frequency.exponentialRampToValueAtTime(4400, pStart + pulseDuration)
+        gain.gain.setValueAtTime(0.18, pStart)
+        gain.gain.exponentialRampToValueAtTime(0.001, pStart + pulseDuration)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start(pStart)
+        osc.stop(pStart + pulseDuration)
+      }
     } else if (type === 'brake') {
       // Pneumatic Air Brake Hiss & Emergency Warning
       const osc = ctx.createOscillator()

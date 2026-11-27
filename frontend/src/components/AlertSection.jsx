@@ -1,4 +1,6 @@
-import { AlertTriangle, AlertCircle, CheckCircle2, XCircle, BellRing, ArrowRight } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle, AlertCircle, CheckCircle2, XCircle, BellRing, ArrowRight, Volume2 } from 'lucide-react'
+import { playSound } from '../utils/audioAlert'
 
 const CONFIGS = {
   danger: {
@@ -104,10 +106,32 @@ export default function AlertSection({ alertLevel, alertMessage, error, onDismis
               <ArrowRight className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
               <span>{cfg.action}</span>
             </div>
-            {level === 'danger' && (
-              <span className="text-[10px] font-mono text-red-300/80 bg-red-950/60 px-2 py-0.5 rounded border border-red-500/30">
-                PROTOTYPE SIMULATION
-              </span>
+
+            {(level === 'danger' || level === 'warning') && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 sm:pt-0">
+                <span className="text-[10px] font-mono text-slate-400 mr-1">Deterrents:</span>
+                <button
+                  onClick={() => playSound('bee')}
+                  className="px-2 py-1 rounded bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 border border-yellow-500/40 text-[10px] font-mono font-bold transition-all active:scale-95"
+                  title="Broadcast Plan Bee Honey Bee Swarm Sound"
+                >
+                  🐝 Plan Bee
+                </button>
+                <button
+                  onClick={() => playSound('ultrasonic')}
+                  className="px-2 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-[10px] font-mono font-bold transition-all active:scale-95"
+                  title="Broadcast High-Frequency Ultrasonic Wave"
+                >
+                  🔊 Ultrasonic
+                </button>
+                <button
+                  onClick={() => playSound('horn')}
+                  className="px-2 py-1 rounded bg-navy-800 hover:bg-navy-700 text-amber-300 border border-amber-500/40 text-[10px] font-mono font-bold transition-all active:scale-95"
+                  title="Sound Locomotive Train Horn"
+                >
+                  🎺 Horn
+                </button>
+              </div>
             )}
           </div>
         </div>
