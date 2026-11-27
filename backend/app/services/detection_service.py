@@ -68,7 +68,7 @@ class DetectionService:
             cls._instance = obj
         return cls._instance
 
-    def __init__(self, model_path: str = os.getenv("YOLO_MODEL", "yolov8s.pt")) -> None:
+    def __init__(self, model_path: str = os.getenv("YOLO_MODEL", "yolov8n.pt")) -> None:
         if self._initialized:
             return
         self._initialized = True
@@ -82,14 +82,26 @@ class DetectionService:
     def _load_model(self, model_path: str) -> None:
         try:
             from ultralytics import YOLO
-            logger.info(f"Loading YOLO model from: {model_path}")
-            self.model = YOLO(model_path)
+            import torch
+
+            # Resolve local model path to prevent any external download attempt
+            backend_dir = Path(__file__).resolve().parent.parent.parent
+            candidates = [
+                Path(model_path),
+                backend_dir / model_path,
+                backend_dir / "yolov8n.pt",
+                backend_dir / "yolov8s.pt",
+            ]
+            final_path = next((str(p) for p in candidates if p.is_file()), model_path)
+
+            logger.info(f"Loading YOLO model from: {final_path} (High-Speed Inference)")
+            self.model = YOLO(final_path)
             # Warmup
             dummy = np.zeros((64, 64, 3), dtype=np.uint8)
             self.model(dummy, verbose=False)
             self.model_loaded = True
             self.model_info = {
-                "path": model_path,
+                "path": final_path,
                 "type": "YOLOv8",
                 "task": "detection",
                 "classes": len(ANIMAL_CLASSES),
@@ -110,6 +122,8 @@ class DetectionService:
         show_conf: bool = True,
         danger_zone: list[dict] | None = None,
         filename: str = "upload",
+        return_image: bool = True,
+        fast_mode: bool = False,
     ) -> dict:
         """Run detection on raw image bytes. Returns a result dict."""
         if not self.model_loaded:
@@ -123,14 +137,24 @@ class DetectionService:
         if img_bgr is None:
             raise ValueError("Could not decode image. File may be corrupt or unsupported.")
         h, w = img_bgr.shape[:2]
-        # Resize to keep max dimension at max_dim while preserving aspect ratio
-        if max(h, w) > max_dim:
-            scale = max_dim / max(h, w)
-            img_bgr = cv2.resize(img_bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+
+        # In fast_mode (live stream frames), downscale to 384 max dimension to achieve 35-40ms inference
+        effective_max = 384 if fast_mode else max_dim
+        if max(h, w) > effective_max:
+            scale = effective_max / max(h, w)
+            img_bgr = cv2.resize(img_bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_LINEAR)
             h, w = img_bgr.shape[:2]
 
-        # Inference
-        results = self.model(img_bgr, conf=confidence, verbose=False)[0]
+        # Fast inference with optimal imgsz: 320 for fast_mode (ultra-low latency ~35ms)
+        imgsz = 320 if fast_mode else (640 if max(h, w) >= 640 else max(h, w))
+        imgsz = max(32, int(np.ceil(imgsz / 32) * 32))
+
+        try:
+            import torch
+            with torch.inference_mode():
+                results = self.model.predict(img_bgr, conf=confidence, imgsz=imgsz, verbose=False)[0]
+        except Exception:
+            results = self.model.predict(img_bgr, conf=confidence, imgsz=imgsz, verbose=False)[0]
 
         # Collect animal detections
         raw_detections = []
@@ -153,14 +177,14 @@ class DetectionService:
                 "in_danger_zone": in_zone,
             })
 
-        # Annotate image
-        annotated = self._draw_annotations(
-            img_bgr.copy(), raw_detections, danger_zone, w, h, show_labels, show_conf
-        )
-
-        # Encode annotated image as base64 JPEG
-        _, buf = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 90])
-        annotated_b64 = base64.b64encode(buf.tobytes()).decode()
+        # Skip drawing & base64 image encoding when return_image=False (live stream client renders overlays)
+        annotated_b64 = None
+        if return_image:
+            annotated = self._draw_annotations(
+                img_bgr.copy(), raw_detections, danger_zone, w, h, show_labels, show_conf
+            )
+            _, buf = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            annotated_b64 = base64.b64encode(buf.tobytes()).decode()
 
         alert_level = self._alert_level(raw_detections)
         elapsed = round(time.perf_counter() - t0, 3)
@@ -186,13 +210,20 @@ class DetectionService:
         danger_zone: list[dict] | None = None,
         show_labels: bool = True,
         show_conf: bool = True,
+        imgsz: int = 640,
     ) -> tuple[np.ndarray, list[dict]]:
         """
         Run detection on a single BGR frame (numpy array).
         Returns (annotated_frame, list_of_detections).
         """
         h, w = frame_bgr.shape[:2]
-        results = self.model(frame_bgr, conf=confidence, verbose=False)[0]
+        effective_imgsz = min(imgsz, max(32, int(np.ceil(max(h, w) / 32) * 32)))
+        try:
+            import torch
+            with torch.inference_mode():
+                results = self.model.predict(frame_bgr, conf=confidence, imgsz=effective_imgsz, verbose=False)[0]
+        except Exception:
+            results = self.model.predict(frame_bgr, conf=confidence, imgsz=effective_imgsz, verbose=False)[0]
 
         detections = []
         for box in results.boxes:

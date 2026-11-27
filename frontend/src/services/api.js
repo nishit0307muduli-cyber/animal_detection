@@ -44,14 +44,17 @@ export const getHealth = (timeout = 25000) => api.get('/health', { timeout })
  * POST /api/detect/image
  * @param {File} file
  * @param {object} settings  { confidence, showLabels, showConf, dangerZone }
+ * @param {object} options   { returnImage, fastMode }
  */
-export const detectImage = (file, settings = {}) => {
+export const detectImage = (file, settings = {}, options = {}) => {
   const fd = new FormData()
-  fd.append('file',        file)
-  fd.append('confidence',  settings.confidence  ?? 0.40)
-  fd.append('show_labels', settings.showLabels  ?? true)
-  fd.append('show_conf',   settings.showConf    ?? true)
-  fd.append('danger_zone', JSON.stringify(settings.dangerZone ?? []))
+  fd.append('file',         file)
+  fd.append('confidence',   settings.confidence   ?? 0.40)
+  fd.append('show_labels',  settings.showLabels   ?? true)
+  fd.append('show_conf',    settings.showConf     ?? true)
+  fd.append('danger_zone',  JSON.stringify(settings.dangerZone ?? []))
+  fd.append('return_image', options.returnImage  ?? true)
+  fd.append('fast_mode',    options.fastMode     ?? false)
   return api.post('/detect/image', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 

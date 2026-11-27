@@ -41,11 +41,13 @@ async def health():
 # ── Image Detection ───────────────────────────────────────────────────────────
 @router.post("/detect/image")
 async def detect_image(
-    file:        UploadFile = File(...),
-    confidence:  float      = Form(0.40),
-    show_labels: bool       = Form(True),
-    show_conf:   bool       = Form(True),
-    danger_zone: str        = Form("[]"),   # JSON array of {x, y} objects
+    file:         UploadFile = File(...),
+    confidence:   float      = Form(0.40),
+    show_labels:  bool       = Form(True),
+    show_conf:    bool       = Form(True),
+    danger_zone:  str        = Form("[]"),   # JSON array of {x, y} objects
+    return_image: bool       = Form(True),   # False skips base64 image generation for faster live streaming
+    fast_mode:    bool       = Form(False),  # High-speed 480p inference mode for live feed
 ):
     """
     Upload an image → run YOLOv8 animal detection → return annotated image + detections.
@@ -67,16 +69,22 @@ async def detect_image(
     # Clamp confidence
     confidence = max(0.05, min(0.95, confidence))
 
+    # Parse boolean flags safely from FormData
+    ret_img = return_image if isinstance(return_image, bool) else (str(return_image).strip().lower() not in ("false", "0", "no"))
+    fast_md = fast_mode if isinstance(fast_mode, bool) else (str(fast_mode).strip().lower() in ("true", "1", "yes"))
+
     # Run inference
     svc = DetectionService()
     try:
         result = svc.detect_image(
-            image_bytes = contents,
-            confidence  = confidence,
-            show_labels = show_labels,
-            show_conf   = show_conf,
-            danger_zone = zone if len(zone) >= 3 else None,
-            filename    = file.filename or "upload",
+            image_bytes  = contents,
+            confidence   = confidence,
+            show_labels  = show_labels,
+            show_conf    = show_conf,
+            danger_zone  = zone if len(zone) >= 3 else None,
+            filename     = file.filename or "upload",
+            return_image = ret_img,
+            fast_mode    = fast_md,
         )
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
