@@ -14,18 +14,18 @@ if errorlevel 1 (
 )
 
 :: Create virtual environment
-if not exist "venv" (
+if not exist ".venv" (
     echo [1/3] Creating virtual environment...
-    python -m venv venv
+    python -m venv .venv
 )
 
 :: Activate venv
 echo [2/3] Activating virtual environment...
-call venv\Scripts\activate.bat
+call .venv\Scripts\activate.bat
 
 :: Install requirements
 echo [3/3] Installing dependencies (this may take a few minutes)...
-pip install -r requirements.txt
+pip install -r backend\requirements.txt
 
 echo.
 echo ================================================
