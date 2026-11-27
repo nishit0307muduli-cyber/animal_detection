@@ -125,6 +125,22 @@ export default function Header({
 
           {/* Telemetry, Controls & Operational Status */}
           <div className="flex items-center flex-wrap justify-end gap-2 sm:gap-3 w-full md:w-auto">
+            {/* Loco-Pilot Driver In-Cab HUD Switcher */}
+            {onTabChange && (
+              <button
+                onClick={() => onTabChange(activeTab === 'loco' ? 'image' : 'loco')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm hover:scale-[1.02] active:scale-95 ${
+                  activeTab === 'loco'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border border-cyan-400 shadow-glow-cyan font-bold'
+                    : 'bg-navy-900/90 text-cyan-300 border border-cyan-500/30 hover:border-cyan-400'
+                }`}
+                title="Switch to Locomotive Driver In-Cab HUD Console (Kavach TCAS DMI)"
+              >
+                <Train className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="font-sans font-bold">{activeTab === 'loco' ? '← Operations Console' : '🚂 Loco-Pilot Cab'}</span>
+              </button>
+            )}
+
             {/* Government / Ministry Pitch Deck Button */}
             <button
               onClick={() => setShowPitchModal(true)}

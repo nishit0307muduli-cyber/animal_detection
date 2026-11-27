@@ -85,6 +85,38 @@ export function playSound(type = 'ping', enabled = true) {
 
       osc.start(now)
       osc.stop(now + 0.4)
+    } else if (type === 'horn') {
+      // Powerful Locomotive Air Horn (Dual-Tone Triad chord: D#4 ~311Hz, F#4 ~370Hz, A#4 ~466Hz)
+      const freqs = [311.13, 369.99, 466.16]
+      const duration = 0.8
+      const masterGain = ctx.createGain()
+      masterGain.gain.setValueAtTime(0.01, now)
+      masterGain.gain.linearRampToValueAtTime(0.25, now + 0.05)
+      masterGain.gain.setValueAtTime(0.25, now + duration - 0.1)
+      masterGain.gain.linearRampToValueAtTime(0.001, now + duration)
+      masterGain.connect(ctx.destination)
+
+      freqs.forEach(f => {
+        const osc = ctx.createOscillator()
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(f, now)
+        osc.connect(masterGain)
+        osc.start(now)
+        osc.stop(now + duration)
+      })
+    } else if (type === 'brake') {
+      // Pneumatic Air Brake Hiss & Emergency Warning
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(220, now)
+      osc.frequency.linearRampToValueAtTime(110, now + 0.6)
+      gain.gain.setValueAtTime(0.15, now)
+      gain.gain.linearRampToValueAtTime(0.001, now + 0.6)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now)
+      osc.stop(now + 0.6)
     } else {
       // Standard scan ping
       const osc = ctx.createOscillator()

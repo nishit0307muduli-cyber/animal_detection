@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Upload, Image as ImageIcon, Film, Camera, History, FolderOpen, Sparkles } from 'lucide-react'
+import { Upload, Image as ImageIcon, Film, Camera, History, FolderOpen, Sparkles, Train } from 'lucide-react'
 import { DEMO_SCENARIOS } from '../utils/demoScenarios'
 
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp,.bmp'
@@ -78,6 +78,16 @@ export default function UploadSection({
           >
             <History className="w-3.5 h-3.5 text-amber-400" />
             <span>History</span>
+          </button>
+          <button
+            id="tab-loco"
+            className={`tab-btn ${activeTab === 'loco' ? 'active' : ''}`}
+            onClick={() => onTabChange('loco')}
+            disabled={disabled}
+            title="Loco-Pilot Driver Machine Interface"
+          >
+            <Train className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Loco-Pilot Cab</span>
           </button>
         </div>
       </div>

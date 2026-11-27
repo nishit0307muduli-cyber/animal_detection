@@ -10,6 +10,7 @@ import ResultsSection from './components/ResultsSection'
 import AlertSection from './components/AlertSection'
 import HistorySection from './components/HistorySection'
 import LiveCameraSection from './components/LiveCameraSection'
+import LocoPilotSection from './components/LocoPilotSection'
 import { ShieldAlert, Zap, Radio, Train, Camera, History } from 'lucide-react'
 
 // Default danger zone — horizontal strip 35–65% of image height
@@ -217,7 +218,7 @@ export default function App() {
   // ── Tab change ─────────────────────────────────────────────
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab)
-    if (tab !== 'history') {
+    if (tab !== 'history' && tab !== 'loco') {
       hookReset()
       setDemoState(null)
       setUploadedFile(null)
@@ -271,11 +272,11 @@ export default function App() {
             <div>
               <p className="text-[11px] font-mono text-slate-400">SURVEILLANCE MODE</p>
               <p className="text-sm sm:text-base font-bold text-slate-200 mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded Stream' : activeTab === 'live' ? 'Live Optical Feed' : 'Audit Log'}
+                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded Stream' : activeTab === 'live' ? 'Live Optical Feed' : activeTab === 'loco' ? 'Loco-Pilot Cab DMI' : 'Audit Log'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-cyan-400">
-              {activeTab === 'live' ? <Camera className="w-4 h-4 text-red-400 animate-pulse" /> : activeTab === 'history' ? <History className="w-4 h-4 text-amber-400" /> : <Radio className="w-4 h-4 animate-pulse" />}
+              {activeTab === 'live' ? <Camera className="w-4 h-4 text-red-400 animate-pulse" /> : activeTab === 'loco' ? <Train className="w-4 h-4 text-cyan-400 animate-pulse" /> : activeTab === 'history' ? <History className="w-4 h-4 text-amber-400" /> : <Radio className="w-4 h-4 animate-pulse" />}
             </div>
           </div>
 
@@ -324,7 +325,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* ── View Switcher: Dedicated History Tab OR Standard Workspace ── */}
+        {/* ── View Switcher: Dedicated History Tab OR Dedicated Loco-Pilot DMI OR Standard Workspace ── */}
         {activeTab === 'history' ? (
           /* Full Dedicated History Tab View */
           <div className="space-y-4">
@@ -342,6 +343,12 @@ export default function App() {
               isFullView={true}
             />
           </div>
+        ) : activeTab === 'loco' ? (
+          /* Dedicated Loco-Pilot In-Cab Driver Machine Interface (DMI) View */
+          <LocoPilotSection
+            onExitToConsole={() => handleTabChange('image')}
+            soundEnabled={soundEnabled}
+          />
         ) : (
           /* Standard Multi-Column Workspace Grid */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
