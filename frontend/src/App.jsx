@@ -12,7 +12,7 @@ import AlertSection from './components/AlertSection'
 import HistorySection from './components/HistorySection'
 import LiveCameraSection from './components/LiveCameraSection'
 import LocoPilotSection from './components/LocoPilotSection'
-import { ShieldAlert, Zap, Radio, Train, Camera, History } from 'lucide-react'
+import { ShieldAlert, Zap, Radio, Train, Camera, History, CheckCircle2 } from 'lucide-react'
 
 // Default danger zone — horizontal strip 35–65% of image height
 const DEFAULT_ZONE = [
