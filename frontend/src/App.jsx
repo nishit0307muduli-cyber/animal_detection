@@ -293,7 +293,7 @@ export default function App() {
   const animatedThreats = useAnimatedCounter(criticalThreatsCount, 600)
 
   return (
-    <div className="min-h-screen rail-grid-bg pb-16 selection:bg-cyan-500 selection:text-navy-950 theme-transition">
+    <div className="min-h-screen enterprise-grid-bg pb-16 selection:bg-blue-600 selection:text-white">
       <Header
         status={activeTab === 'live' ? 'processing' : status}
         backendStatus={backendStatus}
@@ -306,62 +306,62 @@ export default function App() {
         onToggleTheme={toggleTheme}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* ── Operational Quick Telemetry Strip ──────────────── */}
+        {/* ── Operational Quick Telemetry Strip (Enterprise KPI Tiles) ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
+          <div className="enterprise-card p-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-mono text-slate-400">SURVEILLANCE MODE</p>
-              <p className="text-sm sm:text-base font-bold text-slate-200 mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded Stream' : activeTab === 'live' ? 'Live Optical Feed' : activeTab === 'loco' ? 'Loco-Pilot Cab DMI' : 'Audit Log'}
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">FEED CHANNEL</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : 'Audit Register'}
               </p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-cyan-400">
-              {activeTab === 'live' ? <Camera className="w-4 h-4 text-red-400 animate-pulse" /> : activeTab === 'loco' ? <Train className="w-4 h-4 text-cyan-400 animate-pulse" /> : activeTab === 'history' ? <History className="w-4 h-4 text-amber-400" /> : <Radio className="w-4 h-4 animate-pulse" />}
+            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
+              {activeTab === 'live' ? <Camera className="w-4 h-4 text-red-600 dark:text-red-400" /> : activeTab === 'loco' ? <Train className="w-4 h-4 text-blue-600 dark:text-blue-400" /> : activeTab === 'history' ? <History className="w-4 h-4 text-slate-600 dark:text-slate-400" /> : <Radio className="w-4 h-4" />}
             </div>
           </div>
 
-          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
+          <div className="enterprise-card p-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-mono text-slate-400">NEURAL ENGINE</p>
-              <p className="text-sm sm:text-base font-bold text-cyan-400 mt-0.5">
-                YOLOv8 Nano
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">NEURAL MODEL</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
+                YOLOv8 Edge Neural Engine
               </p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
               <Zap className="w-4 h-4" />
             </div>
           </div>
 
           <div
             onClick={() => handleTabChange('history')}
-            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-cyan-500/50 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] transition-all duration-200"
-            title="Click to view full History"
+            className="enterprise-card p-3.5 flex items-center justify-between cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
+            title="Open Historical Log"
           >
             <div>
-              <p className="text-[11px] font-mono text-slate-400">INSPECTIONS LOGGED</p>
-              <p className="text-sm sm:text-base font-bold text-slate-200 mt-0.5 font-mono">
-                {animatedInspections} Scan{animatedInspections !== 1 ? 's' : ''}
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">INSPECTIONS AUDITED</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
+                {animatedInspections} Verified Records
               </p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300">
               <Train className="w-4 h-4" />
             </div>
           </div>
 
           <div
             onClick={() => handleTabChange('history')}
-            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-red-500/50 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] transition-all duration-200"
-            title="Click to view Critical Threats in History"
+            className="enterprise-card p-3.5 flex items-center justify-between cursor-pointer hover:border-red-400 dark:hover:border-red-500 transition-colors"
+            title="Inspect Critical Incidents in Audit Log"
           >
             <div>
-              <p className="text-[11px] font-mono text-slate-400">THREATS FLAGGED</p>
-              <p className="text-sm sm:text-base font-bold text-red-400 mt-0.5 font-mono">
-                {animatedThreats} Critical
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">PERIMETER HAZARDS</p>
+              <p className="text-sm font-semibold text-red-600 dark:text-red-400 mt-0.5 font-mono">
+                {animatedThreats} Flagged Threats
               </p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+            <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/60 flex items-center justify-center text-red-600 dark:text-red-400">
               <ShieldAlert className="w-4 h-4" />
             </div>
           </div>
@@ -484,72 +484,116 @@ export default function App() {
                     onReset={handleReset}
                   />
 
-                  {/* Standby / Idle Welcome Hero */}
+                  {/* Standby / Idle Welcome Hero (Minimal Enterprise Operations Center) */}
                   {status === 'idle' && (
-                    <div className="glass-card p-6 sm:p-10 flex flex-col items-center justify-center gap-6 text-center min-h-[420px] relative overflow-hidden border border-slate-200 dark:border-navy-700/80 shadow-2xl">
-                      {/* Interactive Radar Surveillance HUD Scanner */}
-                      <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full border border-cyan-500/30 flex items-center justify-center bg-slate-900/90 dark:bg-navy-950/80 shadow-[0_0_30px_rgba(6,182,212,0.15)] overflow-hidden">
-                        {/* Concentric distance range rings */}
-                        <div className="absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full border border-cyan-500/20 pointer-events-none" />
-                        <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-cyan-500/25 pointer-events-none" />
-                        <div className="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-cyan-500/30 pointer-events-none" />
-
-                        {/* Crosshairs */}
-                        <div className="absolute inset-x-0 top-1/2 h-px bg-cyan-500/25 -translate-y-1/2 pointer-events-none" />
-                        <div className="absolute inset-y-0 left-1/2 w-px bg-cyan-500/25 -translate-x-1/2 pointer-events-none" />
-
-                        {/* Radar sweep beam */}
-                        <div className="absolute inset-0 radar-sweep-beam rounded-full pointer-events-none" />
-
-                        {/* Pulsing Sonar Rings */}
-                        <div className="absolute inset-0 rounded-full border border-cyan-400/30 animate-sonar pointer-events-none" />
-
-                        {/* Track path guidelines */}
-                        <div className="absolute top-0 bottom-0 w-8 border-x border-dashed border-cyan-500/20 pointer-events-none" />
-
-                        {/* Periodic Blips on Grid (Simulated monitored zones) */}
-                        <div className="absolute top-8 right-12 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
-                        <div className="absolute bottom-10 left-10 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee] animate-ping" />
-
-                        {/* Center Locomotive Core Sensor */}
-                        <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-cyan-400/50 flex items-center justify-center bg-navy-900/90 shadow-glow-cyan">
-                          <Train className="w-7 h-7 sm:w-8 sm:h-8 text-cyan-400" />
+                    <div className="enterprise-card p-6 sm:p-8 space-y-6">
+                      {/* Institutional Sector Header */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900/60">
+                              Active Sector Monitoring
+                            </span>
+                            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                              Sector ID: CORRIDOR-WILDLIFE-SEC04
+                            </span>
+                          </div>
+                          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1">
+                            Autonomous Track Obstruction & Wildlife Safety Console
+                          </h3>
                         </div>
 
-                        {/* Range labels */}
-                        <span className="absolute top-2 right-4 text-[9px] font-mono text-cyan-400/70 font-bold select-none">2.4 KM</span>
-                        <span className="absolute bottom-2 left-4 text-[9px] font-mono text-cyan-400/70 font-bold select-none">SECTOR-4</span>
-                      </div>
-
-                      {/* Header and description */}
-                      <div className="space-y-2 max-w-lg">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-mono font-semibold">
-                          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                          <span>360° AI OPTICAL RADAR STANDBY</span>
+                        <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          <span className="font-semibold">CORRIDOR CLEAR • SENSORS NOMINAL</span>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-wide font-sans">
-                          Railway Safety Surveillance Console
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
-                          Real-time autonomous track monitoring. Upload track footage, switch to{' '}
-                          <strong className="text-cyan-600 dark:text-cyan-400 font-semibold">Live Cam</strong> to stream from your mobile rear or USB camera, or select a
-                          <strong className="text-cyan-600 dark:text-cyan-400 font-semibold"> Benchmark Scenario</strong> to evaluate instant YOLOv8 fauna classification and collision risk assessment.
-                        </p>
                       </div>
 
-                      {/* Quick start feature pills with hover lift */}
-                      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
-                          📱 Mobile Rear Camera Support
-                        </span>
-                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
-                          ⚡ 10 Animal Classes Supported
-                        </span>
-                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
-                          📜 Persistent Audit History Log
-                        </span>
-                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
-                          🛡️ Kavach Interoperability
+                      {/* Technical Corridor Architectural Schematic */}
+                      <div className="p-5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
+                          <span>SECTOR SCHEMATIC: KM 142.000 — KM 145.000</span>
+                          <span>DETECTION HORIZON: 2,400 METERS</span>
+                        </div>
+
+                        {/* Geometric Track Clearance Visualization */}
+                        <div className="relative h-20 bg-white dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
+                          {/* Embankment & Danger Zone Guides */}
+                          <div className="absolute inset-x-0 h-8 bg-blue-50/50 dark:bg-blue-950/20 border-y border-dashed border-blue-300 dark:border-blue-800" />
+                          <div className="absolute inset-x-0 h-4 bg-slate-100 dark:bg-slate-900 border-y border-slate-300 dark:border-slate-700 flex items-center justify-around">
+                            {/* Track sleepers */}
+                            {[...Array(24)].map((_, i) => (
+                              <div key={i} className="w-1 h-full bg-slate-300 dark:bg-slate-700" />
+                            ))}
+                          </div>
+                          {/* Steel Rails */}
+                          <div className="absolute inset-x-0 top-1/2 -translate-y-2 h-0.5 bg-slate-400 dark:bg-slate-500 shadow-sm" />
+                          <div className="absolute inset-x-0 top-1/2 translate-y-2 h-0.5 bg-slate-400 dark:dark:bg-slate-500 shadow-sm" />
+
+                          {/* Locomotive Position Icon */}
+                          <div className="absolute left-6 z-10 flex items-center gap-2 bg-blue-600 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-sm">
+                            <Train className="w-3.5 h-3.5" />
+                            <span>LOCO WAP-7</span>
+                          </div>
+
+                          {/* Optical Horizon Line */}
+                          <div className="absolute right-6 flex items-center gap-1.5 text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span>OPTICAL HORIZON CLEAR</span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
+                          <span>Chainage: Up-Line KM 142.850</span>
+                          <span>Braking Margin: +1,580m (Full Emergency Buffer)</span>
+                          <span>Speed Permitted: 120 km/h</span>
+                        </div>
+                      </div>
+
+                      {/* 3-Column Operational Safety Systems Status */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                          <p className="text-[11px] font-mono text-blue-700 dark:text-blue-400 font-bold uppercase">
+                            1. Neural Vision Engine
+                          </p>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                            YOLOv8 Real-Time Tensor Model
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Detects 10 protected wildlife and livestock classes with dynamic bounding confidence.
+                          </p>
+                        </div>
+
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                          <p className="text-[11px] font-mono text-blue-700 dark:text-blue-400 font-bold uppercase">
+                            2. Danger Perimeter Filter
+                          </p>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                            Polygon Ballast Envelope
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Differentiates between animals grazing harmlessly in distance vs critical track incursions.
+                          </p>
+                        </div>
+
+                        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                          <p className="text-[11px] font-mono text-blue-700 dark:text-blue-400 font-bold uppercase">
+                            3. Driver & Kavach Advisory
+                          </p>
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                            Automatic Braking & Deterrents
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Integrated with Indian Railways "Plan Bee" audio deterrent and dynamic stopping curves.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Instructions / Next Action Guidance */}
+                      <div className="p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                        <span>
+                          <strong>Ready for Analysis:</strong> Select an input frame or video feed on the left, or test a standard benchmark scenario to view AI detection metrics.
                         </span>
                       </div>
                     </div>

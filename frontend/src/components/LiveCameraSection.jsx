@@ -417,32 +417,32 @@ export default function LiveCameraSection({
   }
 
   return (
-    <div className="glass-card p-5 space-y-5 border border-navy-700/80 shadow-2xl relative">
+    <div className="enterprise-card p-5 space-y-5 relative">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="section-title">
-          <Camera className="w-3.5 h-3.5 text-cyan-400" />
+          <Camera className="w-3.5 h-3.5 text-rail-600 dark:text-cyan-400" />
           <span>Real-Time Optical Camera Sensor</span>
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {/* High-Speed Frame Processing Speed Mode */}
-          <div className="flex items-center gap-1 bg-navy-950/80 p-1 rounded-xl border border-navy-800 text-[11px] font-mono">
-            <Zap className="w-3 h-3 text-amber-400 ml-1" />
-            <span className="text-[10px] text-slate-400 hidden sm:inline mr-1">Speed:</span>
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-navy-900 p-1 rounded-lg border border-slate-200 dark:border-navy-700 text-[11px] font-mono">
+            <Zap className="w-3 h-3 text-amber-500 dark:text-amber-400 ml-1" />
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:inline mr-1">Speed:</span>
             {[
-              { id: 'turbo', label: '⚡ Turbo (15 FPS)', tip: 'High-speed 448px frame processing with sub-50ms latency' },
-              { id: 'fast', label: '🚀 Fast (10 FPS)', tip: '512px balanced frame processing' },
-              { id: 'balanced', label: '⚖️ Standard (5 FPS)', tip: '640px full-resolution frame processing' },
+              { id: 'turbo', label: 'Turbo (15 FPS)', tip: 'High-speed 448px frame processing with sub-50ms latency' },
+              { id: 'fast', label: 'Fast (10 FPS)', tip: '512px balanced frame processing' },
+              { id: 'balanced', label: 'Standard (5 FPS)', tip: '640px full-resolution frame processing' },
             ].map(p => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setSpeedPreset(p.id)}
                 title={p.tip}
-                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
                   speedPreset === p.id
-                    ? 'bg-cyan-500 text-navy-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-navy-800'
+                    ? 'bg-rail-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-navy-800'
                 }`}
               >
                 {p.label}
@@ -451,12 +451,12 @@ export default function LiveCameraSection({
           </div>
 
           {isStreaming ? (
-            <span className="badge bg-red-500/20 text-red-400 border border-red-500/40 text-[11px] font-mono flex items-center gap-1.5 animate-pulse">
-              <span className="w-2 h-2 rounded-full bg-red-500"></span>
+            <span className="badge bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-mono flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
               <span>LIVE SENSOR ACTIVE</span>
             </span>
           ) : (
-            <span className="badge bg-slate-800 text-slate-400 border border-navy-700 text-[11px] font-mono">
+            <span className="badge bg-slate-100 dark:bg-navy-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-navy-700 text-[11px] font-mono">
               STANDBY
             </span>
           )}
@@ -504,41 +504,41 @@ export default function LiveCameraSection({
       {cameraMode === 'webcam' && (
         <div className="space-y-3">
           {/* Mobile Rear Camera Badge & Quick Switch Button */}
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-navy-950/50 border border-navy-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-navy-900/50 border border-slate-200 dark:border-navy-800">
             <div className="flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-cyan-400" />
-              <span className="text-xs font-semibold text-slate-200">Phone Orientation:</span>
-              <span className={`text-[11px] font-mono px-2 py-0.5 rounded border font-bold ${
+              <Smartphone className="w-4 h-4 text-rail-600 dark:text-cyan-400" />
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Phone Orientation:</span>
+              <span className={`text-[11px] font-mono px-2 py-0.5 rounded border font-semibold ${
                 facingMode === 'environment'
-                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                  : 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                  : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30'
               }`}>
-                {facingMode === 'environment' ? '📸 REAR CAMERA (BACK)' : '🤳 FRONT CAMERA (SELFIE)'}
+                {facingMode === 'environment' ? 'REAR SENSOR (PRIMARY)' : 'FRONT SENSOR (SECONDARY)'}
               </span>
             </div>
 
             <button
               onClick={toggleFlipCamera}
-              className="btn-secondary text-xs py-1.5 px-3 bg-navy-800 hover:bg-navy-700 text-cyan-300 border-cyan-500/30"
+              className="btn-secondary text-xs py-1.5 px-3"
               title="Switch between Rear (Back) and Front camera on phone"
             >
-              <SwitchCamera className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{facingMode === 'environment' ? 'Switch to Front' : 'Switch to Rear (Back)'}</span>
+              <SwitchCamera className="w-3.5 h-3.5" />
+              <span>{facingMode === 'environment' ? 'Switch to Front' : 'Switch to Rear'}</span>
             </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex-1 min-w-[200px]">
-              <label className="text-[11px] font-mono text-slate-400 block mb-1">Specific Camera Sensor:</label>
+              <label className="text-[11px] font-mono text-slate-500 dark:text-slate-400 block mb-1">Optical Input Device:</label>
               <select
                 value={selectedDeviceId}
                 onChange={(e) => {
                   setSelectedDeviceId(e.target.value)
                   if (isStreaming) startWebcamWithMode(facingMode, e.target.value)
                 }}
-                className="w-full bg-navy-900 border border-navy-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:ring-1 focus:ring-rail-500"
               >
-                <option value="">Default ({facingMode === 'environment' ? 'Rear / Back Camera' : 'Front Camera'})</option>
+                <option value="">Default ({facingMode === 'environment' ? 'Rear Sensor' : 'Front Sensor'})</option>
                 {devices.map((d, i) => (
                   <option key={d.deviceId || i} value={d.deviceId}>
                     {d.label || `Camera ${i + 1} (${facingMode})`}
@@ -551,7 +551,7 @@ export default function LiveCameraSection({
               {!isStreaming ? (
                 <button
                   onClick={() => startWebcamWithMode(facingMode, selectedDeviceId)}
-                  className="btn-primary text-xs py-2 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500"
+                  className="btn-primary text-xs py-2 px-4"
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>Start Live Stream</span>
@@ -572,11 +572,11 @@ export default function LiveCameraSection({
 
       {/* Mode 2: Simulated Railway CCTV Stream */}
       {cameraMode === 'simulation' && (
-        <div className="p-3.5 rounded-xl bg-navy-950/40 border border-navy-800 space-y-3">
+        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-navy-900/40 border border-slate-200 dark:border-navy-800 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-semibold text-slate-200 block">Corridor Safety Test Scenarios</span>
-              <span className="text-[11px] text-slate-400">Test live detection or verify "No animals are detected":</span>
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Corridor Safety Test Benchmarks</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">Validate real-time inference and clearance validation:</span>
             </div>
             {isStreaming && (
               <button
@@ -592,46 +592,46 @@ export default function LiveCameraSection({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               onClick={() => startSimulation(DEMO_SCENARIOS[3])} // demo-clear
-              className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-left transition-all group"
+              className="p-2.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 hover:border-emerald-500 dark:hover:border-emerald-500 text-left transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-emerald-400">🛤️ Clear Track</span>
-                <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 px-1.5 py-0.5 rounded">0 FAUNA</span>
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Clear Track</span>
+                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">0 FAUNA</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Verifies "No animals are detected"</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Verifies line clear status</p>
             </button>
 
             <button
               onClick={() => startSimulation(DEMO_SCENARIOS[0])} // demo-elephant
-              className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-left transition-all group"
+              className="p-2.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 hover:border-red-500 dark:hover:border-red-500 text-left transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-red-400">🐘 Elephant Breach</span>
-                <span className="text-[10px] font-mono text-red-300 bg-red-950/80 px-1.5 py-0.5 rounded">CRITICAL</span>
+                <span className="text-xs font-semibold text-red-700 dark:text-red-400">Elephant Breach</span>
+                <span className="text-[10px] font-mono text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/80 px-1.5 py-0.5 rounded border border-red-200 dark:border-red-800">CRITICAL</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Elephants on track</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Obstruction on track</p>
             </button>
 
             <button
               onClick={() => startSimulation(DEMO_SCENARIOS[1])} // demo-cattle
-              className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-left transition-all group"
+              className="p-2.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 hover:border-amber-500 dark:hover:border-amber-500 text-left transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-400">🐄 Cattle Approach</span>
-                <span className="text-[10px] font-mono text-amber-300 bg-amber-950/80 px-1.5 py-0.5 rounded">CAUTION</span>
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">Cattle Approach</span>
+                <span className="text-[10px] font-mono text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">CAUTION</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Near embankment</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Embankment grazing</p>
             </button>
 
             <button
               onClick={() => startSimulation(null)} // full loop
-              className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 text-left transition-all group"
+              className="p-2.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 hover:border-rail-500 dark:hover:border-cyan-500 text-left transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-cyan-400">🔄 Auto-Cycle</span>
-                <span className="text-[10px] font-mono text-cyan-300 bg-blue-950/80 px-1.5 py-0.5 rounded">LOOP</span>
+                <span className="text-xs font-semibold text-rail-700 dark:text-cyan-400">Sequence Loop</span>
+                <span className="text-[10px] font-mono text-rail-700 dark:text-cyan-300 bg-rail-50 dark:bg-navy-950/80 px-1.5 py-0.5 rounded border border-rail-200 dark:border-navy-700">LOOP</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Multi-angle corridor loop</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Multi-scenario sequence</p>
             </button>
           </div>
         </div>
@@ -639,9 +639,9 @@ export default function LiveCameraSection({
 
       {/* Mode 3: RTSP / IP Camera Configuration */}
       {cameraMode === 'rtsp' && (
-        <div className="p-4 rounded-xl bg-navy-950/40 border border-navy-800 space-y-3">
+        <div className="p-4 rounded-lg bg-slate-50 dark:bg-navy-900/40 border border-slate-200 dark:border-navy-800 space-y-3">
           <div>
-            <label className="text-xs font-semibold text-slate-200 block mb-1">
+            <label className="text-xs font-semibold text-slate-800 dark:text-slate-200 block mb-1">
               RTSP / IP Video Stream URL (Railway CCTV):
             </label>
             <input
@@ -649,23 +649,23 @@ export default function LiveCameraSection({
               value={rtspUrl}
               onChange={(e) => setRtspUrl(e.target.value)}
               placeholder="rtsp://admin:pass@192.168.1.100:554/h264Preview_01_main"
-              className="w-full bg-navy-900 border border-navy-700 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 font-mono focus:outline-none focus:ring-1 focus:ring-rail-500"
             />
           </div>
 
-          <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-slate-300 space-y-1.5">
-            <p className="font-semibold text-cyan-300 flex items-center gap-1.5">
+          <div className="p-3 rounded-lg bg-blue-50 dark:bg-navy-900/80 border border-blue-200 dark:border-navy-700 text-[11px] text-slate-600 dark:text-slate-300 space-y-1.5">
+            <p className="font-semibold text-rail-800 dark:text-cyan-300 flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5" /> Connecting Industrial Railway IP Cameras:
             </p>
             <p className="leading-relaxed">
-              Standard railway CCTV cameras (Hikvision, Dahua, Axis, Bosch) broadcast via H.264 over RTSP.
+              Standard railway CCTV cameras broadcast via H.264 over RTSP.
               In production, the backend consumes the stream via OpenCV VideoCapture:
             </p>
-            <pre className="bg-navy-950 p-2 rounded text-[10px] text-cyan-400 font-mono">
+            <pre className="bg-slate-900 p-2 rounded text-[10px] text-cyan-300 font-mono">
               cap = cv2.VideoCapture("{rtspUrl}")
             </pre>
             <p>
-              To stream your mobile phone as a live IP camera, install <strong>"IP Webcam" (Android)</strong> or <strong>"Live-Reporter"</strong>, then paste the local network URL above.
+              To test with an Android mobile camera, install <strong>"IP Webcam"</strong> or similar and enter its network URL above.
             </p>
           </div>
         </div>
@@ -673,14 +673,14 @@ export default function LiveCameraSection({
 
       {/* Error message */}
       {errorMsg && (
-        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Live Video Viewport */}
-      <div className="relative rounded-2xl overflow-hidden border border-navy-700/80 bg-navy-950 min-h-[300px] flex items-center justify-center shadow-2xl">
+      <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-navy-700/80 bg-slate-950 min-h-[300px] flex items-center justify-center shadow-enterprise">
         {/* Stream Video Element (Real camera) */}
         {cameraMode !== 'simulation' && (
           <video
@@ -697,7 +697,7 @@ export default function LiveCameraSection({
           <img
             src={simulatedImage}
             alt="Railway Track Corridor Simulation"
-            className="w-full max-h-[460px] object-contain bg-navy-950"
+            className="w-full max-h-[460px] object-contain bg-slate-950"
           />
         )}
 
@@ -710,13 +710,13 @@ export default function LiveCameraSection({
         {/* Standby Placeholder */}
         {!isStreaming && (
           <div className="p-8 text-center flex flex-col items-center justify-center gap-3">
-            <div className="w-16 h-16 rounded-2xl bg-navy-900 border border-navy-800 flex items-center justify-center text-slate-500">
-              <CameraOff className="w-7 h-7" />
+            <div className="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500">
+              <CameraOff className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-300">Live Optical Stream Inactive</p>
+              <p className="text-sm font-semibold text-slate-300">Live Optical Stream Inactive</p>
               <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                Click <strong>"Start Live Stream"</strong> to connect your phone camera ({facingMode === 'environment' ? 'Rear' : 'Front'}) or launch the track CCTV loop simulation.
+                Click <strong>"Start Live Stream"</strong> to connect your camera feed or launch the simulated corridor test.
               </p>
             </div>
           </div>
@@ -725,23 +725,23 @@ export default function LiveCameraSection({
         {/* Top HUD Telemetry Overlay */}
         {isStreaming && (
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-            <div className="badge bg-navy-950/85 backdrop-blur-md border border-navy-700 text-cyan-300 text-[11px] font-mono px-3 py-1 flex items-center gap-1.5 shadow-lg">
+            <div className="badge bg-slate-900/90 backdrop-blur-md border border-slate-800 text-cyan-300 text-[11px] font-mono px-3 py-1 flex items-center gap-1.5 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
               <span>LIVE • {fps} FPS • {latency}ms</span>
             </div>
 
             {liveDetections.length === 0 ? (
-              <div className="badge bg-emerald-500/95 text-navy-950 font-mono font-bold text-[11px] px-3 py-1 flex items-center gap-1.5 shadow-glow-green">
-                <ShieldCheck className="w-3.5 h-3.5 text-navy-950" />
-                <span>✅ NO ANIMALS ARE DETECTED</span>
+              <div className="badge bg-emerald-600 text-white font-mono font-bold text-[11px] px-3 py-1 flex items-center gap-1.5 shadow-sm">
+                <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                <span>NO ANIMALS DETECTED</span>
               </div>
             ) : activeAlert === 'danger' ? (
-              <div className="badge bg-red-600 text-white font-mono font-bold text-[11px] px-3 py-1 animate-pulse shadow-glow-red">
-                ⚠️ DANGER ZONE INTRUSION ({liveDetections.length})
+              <div className="badge bg-red-600 text-white font-mono font-bold text-[11px] px-3 py-1 shadow-sm">
+                CRITICAL TRACK HAZARD ({liveDetections.length})
               </div>
             ) : (
-              <div className="badge bg-amber-500 text-navy-950 font-mono font-bold text-[11px] px-3 py-1">
-                🔔 PERIMETER WARNING ({liveDetections.length})
+              <div className="badge bg-amber-500 text-slate-950 font-mono font-bold text-[11px] px-3 py-1 shadow-sm">
+                PERIMETER WARNING ({liveDetections.length})
               </div>
             )}
           </div>
@@ -750,29 +750,29 @@ export default function LiveCameraSection({
 
       {/* Live Detected Targets Banner */}
       {isStreaming && liveDetections.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 p-3 bg-navy-950/70 rounded-xl border border-navy-800 animate-fade-in font-mono text-xs">
-          <span className="text-slate-400 text-[11px] font-bold flex items-center gap-1.5 mr-1">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <div className="flex flex-wrap items-center gap-2 p-3 bg-slate-50 dark:bg-navy-900/70 rounded-lg border border-slate-200 dark:border-navy-800 font-mono text-xs">
+          <span className="text-slate-600 dark:text-slate-400 text-[11px] font-bold flex items-center gap-1.5 mr-1">
+            <span className="w-2 h-2 rounded-full bg-red-500"></span>
             LIVE DETECTIONS ({liveDetections.length}):
           </span>
           {liveDetections.map((d, i) => (
             <span
               key={i}
-              className={`py-1 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${
+              className={`py-1 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 ${
                 d.in_danger_zone
-                  ? 'bg-red-500/20 text-red-300 border-red-500/50 shadow-glow-red animate-pulse'
-                  : 'bg-blue-500/15 text-cyan-300 border-blue-500/30'
+                  ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-300 dark:border-red-500/40'
+                  : 'bg-blue-50 dark:bg-navy-800 text-blue-700 dark:text-cyan-300 border-blue-200 dark:border-navy-700'
               }`}
             >
               <span>{d.label === 'elephant' ? '🐘' : d.label === 'cow' ? '🐄' : d.label === 'dog' ? '🐕' : '🐾'}</span>
               <span className="uppercase">{d.label}</span>
               <span className="text-[10px] font-normal opacity-80">{(d.confidence * 100).toFixed(0)}%</span>
               {d.in_danger_zone ? (
-                <span className="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-black tracking-wider">
-                  ⚠️ DANGER ZONE
+                <span className="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold tracking-wider">
+                  DANGER ZONE
                 </span>
               ) : (
-                <span className="text-[9px] text-slate-400 font-normal">
+                <span className="text-[9px] text-slate-500 dark:text-slate-400 font-normal">
                   Perimeter
                 </span>
               )}
@@ -784,24 +784,24 @@ export default function LiveCameraSection({
       {/* Live Stream Telemetry Footer */}
       {isStreaming && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-xs">
-          <div className="bg-navy-950/60 p-2.5 rounded-xl border border-navy-800">
-            <span className="text-slate-500 text-[10px] block">TOTAL SCANNED</span>
-            <span className="text-cyan-400 font-bold text-sm">{totalScannedFrames} frames</span>
+          <div className="bg-slate-50 dark:bg-navy-900/60 p-2.5 rounded-lg border border-slate-200 dark:border-navy-800">
+            <span className="text-slate-500 dark:text-slate-400 text-[10px] block">TOTAL SCANNED</span>
+            <span className="text-rail-700 dark:text-cyan-400 font-bold text-sm">{totalScannedFrames} frames</span>
           </div>
-          <div className="bg-navy-950/60 p-2.5 rounded-xl border border-navy-800">
-            <span className="text-slate-500 text-[10px] block">FAUNA DETECTED</span>
-            <span className={`font-bold text-sm ${liveDetections.length === 0 ? 'text-emerald-400' : 'text-slate-200'}`}>
-              {liveDetections.length === 0 ? '0 (No animals detected)' : `${liveDetections.length} target(s)`}
+          <div className="bg-slate-50 dark:bg-navy-900/60 p-2.5 rounded-lg border border-slate-200 dark:border-navy-800">
+            <span className="text-slate-500 dark:text-slate-400 text-[10px] block">FAUNA DETECTED</span>
+            <span className={`font-bold text-sm ${liveDetections.length === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}`}>
+              {liveDetections.length === 0 ? '0 (Track Clear)' : `${liveDetections.length} target(s)`}
             </span>
           </div>
-          <div className="bg-navy-950/60 p-2.5 rounded-xl border border-navy-800">
-            <span className="text-slate-500 text-[10px] block">INFERENCE LATENCY</span>
-            <span className="text-amber-400 font-bold text-sm">{latency} ms</span>
+          <div className="bg-slate-50 dark:bg-navy-900/60 p-2.5 rounded-lg border border-slate-200 dark:border-navy-800">
+            <span className="text-slate-500 dark:text-slate-400 text-[10px] block">INFERENCE LATENCY</span>
+            <span className="text-amber-600 dark:text-amber-400 font-bold text-sm">{latency} ms</span>
           </div>
-          <div className="bg-navy-950/60 p-2.5 rounded-xl border border-navy-800">
-            <span className="text-slate-500 text-[10px] block">COLLISION HAZARD</span>
+          <div className="bg-slate-50 dark:bg-navy-900/60 p-2.5 rounded-lg border border-slate-200 dark:border-navy-800">
+            <span className="text-slate-500 dark:text-slate-400 text-[10px] block">COLLISION HAZARD</span>
             <span className={`font-bold text-sm ${
-              activeAlert === 'danger' ? 'text-red-400 animate-pulse' : activeAlert === 'warning' ? 'text-amber-400' : 'text-emerald-400'
+              activeAlert === 'danger' ? 'text-red-600 dark:text-red-400' : activeAlert === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
             }`}>
               {liveDetections.length === 0 ? 'CLEAR (SAFE)' : activeAlert.toUpperCase()}
             </span>

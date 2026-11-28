@@ -1,16 +1,9 @@
 import { Sliders, Eye, EyeOff, Gauge, Zap, Layers, Sparkles } from 'lucide-react'
 
 const COCO_ANIMALS = [
-  { name: 'Dog', icon: '🐕' },
-  { name: 'Cat', icon: '🐈' },
-  { name: 'Bird', icon: '🦅' },
-  { name: 'Horse', icon: '🐴' },
-  { name: 'Sheep', icon: '🐑' },
-  { name: 'Cow', icon: '🐄' },
-  { name: 'Elephant', icon: '🐘' },
-  { name: 'Bear', icon: '🐻' },
-  { name: 'Zebra', icon: '🦓' },
-  { name: 'Giraffe', icon: '🦒' },
+  'Elephant', 'Cow / Cattle', 'Canine (Dog)', 'Horse / Equine', 
+  'Sheep / Ovine', 'Cat / Feline', 'Bird / Avian', 'Bear / Ursine', 
+  'Zebra', 'Giraffe'
 ]
 
 export default function DetectionSettings({ settings, onChange, disabled }) {
@@ -21,26 +14,30 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
   }
 
   return (
-    <div className="glass-card p-5 space-y-5 border border-slate-200 dark:border-navy-700/80 shadow-2xl relative">
-      <div className="flex items-center justify-between">
-        <p className="section-title">
-          <Sliders className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
-          <span>Inference Telemetry & Tuning</span>
-        </p>
-        <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full font-semibold">
-          YOLOv8 Engine
+    <div className="enterprise-card p-5 space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Inference Telemetry
+          </p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            Threshold & Model Calibration
+          </p>
+        </div>
+        <span className="text-[11px] font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 px-2 py-0.5 rounded font-semibold">
+          YOLOv8 Edge Engine
         </span>
       </div>
 
-      {/* Confidence threshold & Quick Presets */}
-      <div className="space-y-3 bg-slate-100/90 dark:bg-navy-950/40 p-3.5 rounded-xl border border-slate-200 dark:border-navy-800/80">
+      {/* Confidence threshold & Presets */}
+      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="flex justify-between items-center">
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <Gauge className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
-            <span>Confidence Threshold</span>
+          <label className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <Gauge className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <span>Fauna Detection Confidence Threshold</span>
           </label>
-          <span className="badge bg-blue-500/15 text-blue-600 dark:text-cyan-300 border border-blue-500/30 font-mono text-xs font-bold px-2 py-0.5">
-            {(confidence * 100).toFixed(0)}%
+          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            {(confidence * 100).toFixed(0)}% Floor
           </span>
         </div>
 
@@ -50,10 +47,10 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
             type="button"
             onClick={() => setPreset(0.25)}
             disabled={disabled}
-            className={`py-1 px-2 rounded-lg text-[11px] font-mono font-medium transition-all ${
+            className={`py-1 px-2 rounded text-xs font-medium transition-colors ${
               Math.round(confidence * 100) === 25
-                ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                : 'bg-slate-200/80 dark:bg-navy-800/90 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-300 dark:hover:bg-navy-700'
+                ? 'bg-blue-600 text-white font-semibold'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             Sensitive (25%)
@@ -62,10 +59,10 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
             type="button"
             onClick={() => setPreset(0.40)}
             disabled={disabled}
-            className={`py-1 px-2 rounded-lg text-[11px] font-mono font-medium transition-all ${
+            className={`py-1 px-2 rounded text-xs font-medium transition-colors ${
               Math.round(confidence * 100) === 40
-                ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                : 'bg-slate-200/80 dark:bg-navy-800/90 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-300 dark:hover:bg-navy-700'
+                ? 'bg-blue-600 text-white font-semibold'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             Balanced (40%)
@@ -74,10 +71,10 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
             type="button"
             onClick={() => setPreset(0.65)}
             disabled={disabled}
-            className={`py-1 px-2 rounded-lg text-[11px] font-mono font-medium transition-all ${
+            className={`py-1 px-2 rounded text-xs font-medium transition-colors ${
               Math.round(confidence * 100) === 65
-                ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                : 'bg-slate-200/80 dark:bg-navy-800/90 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-300 dark:hover:bg-navy-700'
+                ? 'bg-blue-600 text-white font-semibold'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             Strict (65%)
@@ -90,23 +87,22 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
           min="5" max="95" step="1"
           value={Math.round(confidence * 100)}
           onChange={(e) => onChange({ confidence: Number(e.target.value) / 100 })}
-          className="input-range"
           disabled={disabled}
         />
-        <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400">
-          <span>5% (High Recall)</span>
-          <span>95% (High Precision)</span>
+        <div className="flex justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <span>5% (High Sensitivity)</span>
+          <span>95% (False-Positive Rejection)</span>
         </div>
       </div>
 
-      {/* Video sample rate */}
-      <div className="space-y-2 bg-slate-100/90 dark:bg-navy-950/40 p-3.5 rounded-xl border border-slate-200 dark:border-navy-800/80">
+      {/* Video Sample Rate */}
+      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
         <div className="flex justify-between items-center">
-          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-            <span>Video Temporal Sampling</span>
+          <label className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <span>Video Keyframe Sampling Interval</span>
           </label>
-          <span className="badge bg-slate-200 dark:bg-navy-800 text-slate-700 dark:text-slate-300 font-mono text-xs border border-slate-300 dark:border-navy-700">
+          <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
             1 in {sampleRate} frame{sampleRate > 1 ? 's' : ''}
           </span>
         </div>
@@ -115,77 +111,71 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
           min="1" max="10" step="1"
           value={sampleRate}
           onChange={(e) => onChange({ sampleRate: Number(e.target.value) })}
-          className="input-range"
           disabled={disabled}
         />
         <p className="text-[11px] text-slate-500 dark:text-slate-400">
           {sampleRate === 1
-            ? '⚡ Every frame analyzed — highest accuracy for fast-moving targets.'
-            : `⏩ Skipping ${sampleRate - 1} frames — ~${sampleRate}x faster inference throughput.`}
+            ? 'All frames analyzed: Optimal accuracy for high-speed train cameras (120+ km/h).'
+            : `Sampling every ${sampleRate} frames: Approximately ${sampleRate}x higher processing speed for low-power edge nodes.`}
         </p>
       </div>
 
-      {/* Annotation Overlay Toggles */}
-      <div className="space-y-2.5">
-        <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-          <Layers className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />
-          <span>Visual HUD Overlays</span>
+      {/* Overlay Toggles */}
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Visual Display Overlays
         </p>
-
         <div className="grid grid-cols-2 gap-2">
-          {/* Toggle Labels */}
           <button
             type="button"
             id="toggle-labels"
             onClick={() => onChange({ showLabels: !showLabels })}
             disabled={disabled}
-            className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-medium transition-all ${
+            className={`p-2.5 rounded-lg border flex items-center justify-between text-xs font-medium transition-colors ${
               showLabels
-                ? 'bg-blue-600/15 border-blue-500/40 text-blue-600 dark:text-cyan-300 shadow-sm'
-                : 'bg-slate-100/90 dark:bg-navy-950/40 border-slate-200 dark:border-navy-800 text-slate-500'
+                ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800 text-blue-800 dark:text-blue-300'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
             }`}
           >
             <span className="flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5" />
-              <span>Bounding Labels</span>
+              <span>Bounding Boxes</span>
             </span>
-            <span className={`w-2 h-2 rounded-full ${showLabels ? 'bg-cyan-400 shadow-glow-cyan' : 'bg-slate-400 dark:bg-slate-700'}`} />
+            <span className={`w-2 h-2 rounded-full ${showLabels ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'}`} />
           </button>
 
-          {/* Toggle Confidence */}
           <button
             type="button"
             id="toggle-conf"
             onClick={() => onChange({ showConf: !showConf })}
             disabled={disabled}
-            className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-medium transition-all ${
+            className={`p-2.5 rounded-lg border flex items-center justify-between text-xs font-medium transition-colors ${
               showConf
-                ? 'bg-blue-600/15 border-blue-500/40 text-blue-600 dark:text-cyan-300 shadow-sm'
-                : 'bg-slate-100/90 dark:bg-navy-950/40 border-slate-200 dark:border-navy-800 text-slate-500'
+                ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800 text-blue-800 dark:text-blue-300'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
             }`}
           >
             <span className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Confidence %</span>
+              <span>Confidence Metric</span>
             </span>
-            <span className={`w-2 h-2 rounded-full ${showConf ? 'bg-cyan-400 shadow-glow-cyan' : 'bg-slate-400 dark:bg-slate-700'}`} />
+            <span className={`w-2 h-2 rounded-full ${showConf ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'}`} />
           </button>
         </div>
       </div>
 
-      {/* Detectable Fauna Catalog */}
-      <div className="space-y-2">
+      {/* Monitored Wildlife Classes */}
+      <div className="space-y-1.5 pt-1">
         <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          Classified Fauna Targets (COCO-10)
+          Classified Fauna Inventory (10 Classes)
         </p>
-        <div className="flex flex-wrap gap-1.5">
-          {COCO_ANIMALS.map((animal) => (
+        <div className="flex flex-wrap gap-1">
+          {COCO_ANIMALS.map((name) => (
             <span
-              key={animal.name}
-              className="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700/60 inline-flex items-center gap-1 hover:border-cyan-500/40 hover:-translate-y-0.5 transition-all"
+              key={name}
+              className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
             >
-              <span>{animal.icon}</span>
-              <span>{animal.name}</span>
+              {name}
             </span>
           ))}
         </div>

@@ -142,13 +142,17 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
   }
 
   return (
-    <div className="glass-card p-5 space-y-4 border border-slate-200 dark:border-navy-700/80 shadow-2xl relative">
-      <div className="flex items-center justify-between">
-        <p className="section-title">
-          <MapPin className="w-3.5 h-3.5 text-alert-500 dark:text-alert-400" />
-          <span>Danger Zone Polygon Geometry</span>
-        </p>
-        <span className="badge bg-alert-500/15 text-alert-300 border border-alert-500/30 text-[11px] font-mono">
+    <div className="enterprise-card p-5 space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Spatial Geometry
+          </p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+            Track Clearance & Danger Zone Envelope
+          </p>
+        </div>
+        <span className="font-mono text-xs px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
           {localPts.length} Node{localPts.length !== 1 ? 's' : ''} Active
         </span>
       </div>
@@ -161,7 +165,7 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
               type="button"
               onClick={() => applyPreset(DEFAULT_ZONE)}
               disabled={disabled || drawing}
-              className="py-1 px-2 rounded-lg text-[10px] font-mono bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-navy-700 hover:border-cyan-500/40 transition-all text-center"
+              className="py-1 px-2 rounded text-xs font-mono bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors text-center"
             >
               Center Track (Std)
             </button>
@@ -169,7 +173,7 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
               type="button"
               onClick={() => applyPreset(WIDE_ZONE)}
               disabled={disabled || drawing}
-              className="py-1 px-2 rounded-lg text-[10px] font-mono bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-navy-700 hover:border-cyan-500/40 transition-all text-center"
+              className="py-1 px-2 rounded text-xs font-mono bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors text-center"
             >
               Wide Corridor
             </button>
@@ -177,16 +181,16 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
               type="button"
               onClick={() => applyPreset(NARROW_ZONE)}
               disabled={disabled || drawing}
-              className="py-1 px-2 rounded-lg text-[10px] font-mono bg-slate-200/80 dark:bg-navy-800 hover:bg-slate-300 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-navy-700 hover:border-cyan-500/40 transition-all text-center"
+              className="py-1 px-2 rounded text-xs font-mono bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors text-center"
             >
               Narrow Gauge
             </button>
           </div>
 
           {/* Interactive Canvas Overlay */}
-          <div className="relative rounded-xl overflow-hidden border border-navy-700/80 bg-navy-950/60 shadow-inner group">
+          <div className="relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-inner group">
             {drawing && (
-              <div className="absolute top-2 left-2 z-10 bg-alert-500/90 text-white text-[11px] font-mono px-2.5 py-1 rounded-md shadow-md flex items-center gap-1.5 animate-pulse">
+              <div className="absolute top-2 left-2 z-10 bg-blue-600 text-white text-xs font-mono px-2.5 py-1 rounded shadow-sm flex items-center gap-1.5">
                 <Crosshair className="w-3.5 h-3.5" />
                 <span>Click image to plot polygon nodes</span>
               </div>
@@ -213,17 +217,17 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
               {!drawing ? (
                 <button
                   id="draw-zone-btn"
-                  className="btn-secondary text-xs py-1.5 px-3 bg-navy-800 hover:bg-navy-750 text-cyan-300 border-cyan-500/30"
+                  className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5"
                   onClick={() => { setLocalPts([]); setDrawing(true) }}
                   disabled={disabled}
                 >
-                  <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Draw Custom Zone</span>
+                  <Crosshair className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>Define Custom Zone</span>
                 </button>
               ) : (
                 <button
                   id="confirm-zone-btn"
-                  className="btn-primary text-xs py-1.5 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500"
+                  className="btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5"
                   onClick={commitZone}
                   disabled={localPts.length < 3}
                 >
@@ -244,7 +248,7 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
             </div>
 
             <button
-              className="btn-secondary text-xs py-1.5 px-2.5 text-slate-400 hover:text-red-400 hover:border-red-500/40"
+              className="btn-secondary text-xs py-1.5 px-2.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400"
               onClick={clearZone}
               disabled={disabled}
               title="Disable danger zone filter"
@@ -255,11 +259,11 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl bg-navy-950/40 border border-navy-800/80">
-          <Crosshair className="w-8 h-8 text-slate-600 mb-2" />
-          <p className="text-xs font-semibold text-slate-300">Danger Zone Configurator Ready</p>
-          <p className="text-[11px] text-slate-500 max-w-xs mt-1">
-            Select a sample benchmark scenario or upload a railway track photo to customize the collision danger polygon.
+        <div className="flex flex-col items-center justify-center p-6 text-center rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+          <Crosshair className="w-7 h-7 text-slate-400 mb-1.5" />
+          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Track Clearance Envelope</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-xs">
+            Upload an image to visually plot the ballast bed boundaries and calibrate false-positive exclusion zones.
           </p>
         </div>
       )}

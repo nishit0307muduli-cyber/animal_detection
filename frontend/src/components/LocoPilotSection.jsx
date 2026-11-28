@@ -126,26 +126,26 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
   }
 
   return (
-    <div className="space-y-6 animate-fade-in font-sans">
+    <div className="space-y-6 font-sans">
       {/* ── Top Loco-Pilot Tactical Header ──────────────────────── */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-navy-700/80 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-xl bg-slate-900 border border-slate-800 shadow-enterprise flex flex-wrap items-center justify-between gap-4 text-white">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-cyan flex-shrink-0">
-            <Train className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-lg bg-rail-600 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+            <Train className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-cyan-300 border border-blue-500/30">
+              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
                 LOCOMOTIVE CAB DMI
               </span>
               <span className="text-xs text-slate-400 font-mono">WAP-7 #30482</span>
               <span className="text-slate-600">•</span>
-              <span className="text-xs text-emerald-400 font-mono font-bold flex items-center gap-1">
+              <span className="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                 KAVACH ATP LINK: ONLINE
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-white tracking-wide mt-0.5">
+            <h2 className="text-base sm:text-lg font-bold text-white tracking-wide mt-0.5">
               Loco-Pilot Autonomous Collision Advisory Console
             </h2>
           </div>
@@ -164,19 +164,19 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
       </div>
 
       {/* ── Signal Aspect & Critical Driver Action Banner ────────── */}
-      <div className={`p-4 rounded-2xl border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl ${
+      <div className={`p-4 rounded-xl border transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-enterprise ${
         hasDanger
-          ? 'bg-red-950/80 border-red-500/80 shadow-glow-red animate-pulse-slow'
+          ? 'bg-red-950/90 border-red-500/80'
           : hasWarning
-          ? 'bg-amber-950/70 border-amber-500/70 shadow-glow-amber'
-          : 'bg-emerald-950/60 border-emerald-500/60 shadow-glow-green'
+          ? 'bg-amber-950/80 border-amber-500/80'
+          : 'bg-emerald-950/80 border-emerald-500/80'
       }`}>
         <div className="flex items-center gap-3.5">
           {/* Railway 3-Aspect Signal Lamp */}
-          <div className="flex flex-col gap-1 p-2 bg-black/90 rounded-xl border border-slate-700/80 shadow-inner">
-            <div className={`w-4 h-4 rounded-full ${hasDanger ? 'bg-red-500 shadow-glow-red animate-ping' : 'bg-red-950'}`} />
-            <div className={`w-4 h-4 rounded-full ${hasWarning ? 'bg-amber-400 shadow-glow-amber' : 'bg-amber-950'}`} />
-            <div className={`w-4 h-4 rounded-full ${isClear ? 'bg-emerald-400 shadow-glow-green' : 'bg-emerald-950'}`} />
+          <div className="flex flex-col gap-1 p-2 bg-black rounded-lg border border-slate-800">
+            <div className={`w-3.5 h-3.5 rounded-full ${hasDanger ? 'bg-red-500 animate-ping' : 'bg-red-950'}`} />
+            <div className={`w-3.5 h-3.5 rounded-full ${hasWarning ? 'bg-amber-400' : 'bg-amber-950'}`} />
+            <div className={`w-3.5 h-3.5 rounded-full ${isClear ? 'bg-emerald-400' : 'bg-emerald-950'}`} />
           </div>
 
           <div>
@@ -184,17 +184,17 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
               <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded tracking-wider uppercase ${
                 hasDanger ? 'bg-red-600 text-white' : hasWarning ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'
               }`}>
-                {hasDanger ? '🛑 EMERGENCY STOP ADVISORY' : hasWarning ? '⚠️ CAUTION RESTRICTION' : '✅ LINE CLEAR — TRACK SECURE'}
+                {hasDanger ? 'EMERGENCY STOP ADVISORY' : hasWarning ? 'CAUTION RESTRICTION' : 'LINE CLEAR — TRACK SECURE'}
               </span>
               <span className="text-slate-400 text-xs font-mono">SECTOR KM 142.8 • UP-TRACK</span>
             </div>
 
-            <p className="text-base sm:text-lg font-black text-white mt-1">
+            <p className="text-base sm:text-lg font-bold text-white mt-1">
               {hasDanger
-                ? 'CRITICAL OBSTRUCTION: FAUNA DETECTED WITHIN BALLAST PATH AHEAD!'
+                ? 'CRITICAL OBSTRUCTION: FAUNA DETECTED WITHIN BALLAST PATH AHEAD'
                 : hasWarning
                 ? 'CAUTION: ANIMAL GRAZING ADJACENT TO TRACK EMBANKMENT'
-                : 'NO ANIMALS ARE DETECTED: TRACK VELOCITY 120 KM/H AUTHORIZED'}
+                : 'NO ANIMALS DETECTED: TRACK VELOCITY 120 KM/H AUTHORIZED'}
             </p>
             <p className="text-xs text-slate-300 font-mono mt-0.5">
               {hasDanger
@@ -211,10 +211,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
           {/* Plan Bee Deterrent Button */}
           <button
             onClick={handleBeeSound}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+            className={`px-3.5 py-2.5 rounded-lg text-xs font-semibold font-mono transition-colors flex items-center gap-2 shadow-sm ${
               beeActive
-                ? 'bg-amber-400 text-slate-950 scale-105 shadow-glow-amber animate-bounce'
-                : 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 hover:bg-yellow-500/30'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40'
             }`}
             title="Trigger Indian Railways 'Plan Bee' Honey Bee Swarm Bio-Acoustic Deterrent to disperse elephants"
           >
@@ -225,10 +225,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
           {/* Ultrasonic Pulse Button */}
           <button
             onClick={handleUltrasonicSound}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+            className={`px-3.5 py-2.5 rounded-lg text-xs font-semibold font-mono transition-colors flex items-center gap-2 shadow-sm ${
               ultrasonicActive
-                ? 'bg-cyan-400 text-slate-950 scale-105 shadow-glow-cyan'
-                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25'
+                ? 'bg-cyan-500 text-slate-950'
+                : 'bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40'
             }`}
             title="Broadcast Ultrasonic Acoustic Pulse (2.8–4.4 kHz) for Cattle and Canines"
           >
@@ -239,22 +239,22 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
           {/* Locomotive Train Horn */}
           <button
             onClick={handleHorn}
-            className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-lg active:scale-95 ${
+            className={`px-3.5 py-2.5 rounded-lg text-xs font-semibold font-mono transition-colors flex items-center gap-2 shadow-sm ${
               hornActive
-                ? 'bg-amber-400 text-slate-950 scale-105 shadow-glow-amber'
-                : 'bg-navy-800 text-amber-300 border border-amber-500/40 hover:bg-navy-700'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
             }`}
             title="Sound High-Intensity Dual-Tone Locomotive Wildlife Deterrent Horn"
           >
-            <Volume2 className={`w-4 h-4 ${hornActive ? 'animate-ping' : ''}`} />
-            <span>{hornActive ? '🎺 HORN BLASTING…' : '🎺 AIR HORN'}</span>
+            <Volume2 className="w-4 h-4 text-amber-400" />
+            <span>{hornActive ? 'HORN SOUNDING…' : 'AIR HORN'}</span>
           </button>
 
           {hasDanger && (
             <button
               onClick={handleEmergencyBrake}
               disabled={speed === 0 || isBraking}
-              className={`px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 shadow-glow-red active:scale-95 ${
+              className={`px-3.5 py-2.5 rounded-lg text-xs font-bold font-mono transition-colors flex items-center gap-2 shadow-sm ${
                 isBraking
                   ? 'bg-red-700 text-white animate-pulse'
                   : 'bg-red-600 hover:bg-red-500 text-white'
@@ -262,14 +262,14 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
               title="Apply Emergency Pneumatic Air Brakes"
             >
               <ShieldAlert className="w-4 h-4" />
-              <span>{isBraking ? '🛑 BRAKING…' : '🛑 SERVICE BRAKE'}</span>
+              <span>{isBraking ? 'BRAKING…' : 'SERVICE BRAKE'}</span>
             </button>
           )}
 
           {speed === 0 && (
             <button
               onClick={() => handleAccelerate(120)}
-              className="px-3.5 py-2.5 rounded-xl text-xs font-bold font-mono bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center gap-2 shadow-glow-green"
+              className="px-3.5 py-2.5 rounded-lg text-xs font-bold font-mono bg-emerald-600 hover:bg-emerald-500 text-white transition-colors flex items-center gap-2 shadow-sm"
             >
               <RefreshCw className="w-4 h-4" />
               <span>RELEASE BRAKES</span>
@@ -279,7 +279,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
           {!kavachAck && (hasDanger || hasWarning) && (
             <button
               onClick={() => setKavachAck(true)}
-              className="px-3 py-2.5 rounded-xl text-xs font-mono font-bold bg-navy-800 hover:bg-navy-700 text-slate-300 border border-navy-600"
+              className="px-3 py-2.5 rounded-lg text-xs font-mono font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
               title="Acknowledge Kavach In-Cab Warning"
             >
               ACK
@@ -311,8 +311,8 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
         <div className="lg:col-span-5 space-y-4">
 
           {/* Speedometer Gauge Card */}
-          <div className="glass-card p-5 border border-navy-700/80 shadow-2xl relative overflow-hidden bg-slate-950/90">
-            <div className="flex items-center justify-between pb-3 border-b border-navy-800">
+          <div className="rounded-xl p-5 border border-slate-800 shadow-enterprise relative overflow-hidden bg-slate-900 text-white">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
                 <Gauge className="w-4 h-4 text-cyan-400" />
                 <span>DYNAMIC LOCOMOTIVE SPEEDOMETER</span>
@@ -321,7 +321,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
             </div>
 
             <div className="py-6 flex flex-col items-center justify-center relative">
-              <div className="text-6xl sm:text-7xl font-black font-mono tracking-tight text-white flex items-baseline gap-2">
+              <div className="text-6xl sm:text-7xl font-bold font-mono tracking-tight text-white flex items-baseline gap-2">
                 <span>{speed}</span>
                 <span className="text-lg font-bold text-slate-400 tracking-normal font-sans">km/h</span>
               </div>
@@ -329,13 +329,13 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
               <div className="flex items-center gap-3 mt-3 text-xs font-mono">
                 <span className="text-slate-400">Velocity: {(v_ms).toFixed(1)} m/s</span>
                 <span className="text-slate-600">•</span>
-                <span className={isBraking ? 'text-red-400 font-bold animate-pulse' : 'text-emerald-400'}>
+                <span className={isBraking ? 'text-red-400 font-semibold' : 'text-emerald-400'}>
                   {isBraking ? 'DECELERATING (-0.85 m/s²)' : 'CRUISING VELOCITY'}
                 </span>
               </div>
 
               {/* Speed Adjustment Slider (For Live Demo Evaluation) */}
-              <div className="w-full mt-6 pt-4 border-t border-navy-800/80">
+              <div className="w-full mt-6 pt-4 border-t border-slate-800">
                 <div className="flex justify-between items-center text-xs font-mono text-slate-400 mb-1.5">
                   <span>Interactive Speed Regulator (Demo Slider):</span>
                   <span className="text-cyan-400 font-bold">{speed} km/h</span>
@@ -347,15 +347,15 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
                   value={speed}
                   disabled={isBraking}
                   onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-full h-2 bg-navy-900 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rail-500"
                 />
               </div>
             </div>
           </div>
 
           {/* Emergency Stopping Distance (ESD) Physics Computer */}
-          <div className="glass-card p-5 border border-navy-700/80 shadow-2xl space-y-4 bg-slate-950/90">
-            <div className="flex items-center justify-between pb-2 border-b border-navy-800">
+          <div className="rounded-xl p-5 border border-slate-800 shadow-enterprise space-y-4 bg-slate-900 text-white">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
               <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-cyan-400" />
                 <span>EMERGENCY STOPPING DISTANCE (ESD)</span>
@@ -366,17 +366,17 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
             </div>
 
             <div className="space-y-3 font-mono text-xs">
-              <div className="flex justify-between items-center p-2.5 rounded-xl bg-navy-900/60 border border-navy-800">
+              <div className="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
                 <span className="text-slate-400">Required Full Stop Distance (ESD):</span>
                 <span className="text-base font-bold text-amber-300">{requiredStoppingDistance_m} meters</span>
               </div>
 
-              <div className="flex justify-between items-center p-2.5 rounded-xl bg-navy-900/60 border border-navy-800">
+              <div className="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
                 <span className="text-slate-400">Optical Detection Horizon:</span>
                 <span className="text-base font-bold text-cyan-300">2,400 meters</span>
               </div>
 
-              <div className="flex justify-between items-center p-2.5 rounded-xl bg-navy-900/60 border border-navy-800">
+              <div className="flex justify-between items-center p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
                 <span className="text-slate-400">Net Loco-Pilot Safety Buffer:</span>
                 <span className={`text-base font-bold ${marginIsSafe ? 'text-emerald-400' : 'text-red-400'}`}>
                   +{stoppingMargin_m} meters ({marginIsSafe ? 'SAFE STOP ACHIEVABLE' : 'CRITICAL'})
@@ -392,7 +392,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
                 <span>Required ({requiredStoppingDistance_m}m)</span>
                 <span>AI Horizon (2,400m)</span>
               </div>
-              <div className="h-3 bg-navy-900 rounded-full overflow-hidden flex border border-navy-700">
+              <div className="h-3 bg-slate-950 rounded-full overflow-hidden flex border border-slate-800">
                 {/* Driver headlight range */}
                 <div style={{ width: '12.5%' }} className="bg-red-500/80" title="Human Driver Night Vision (300m)" />
                 {/* Required Stopping Distance */}
@@ -413,10 +413,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
         <div className="lg:col-span-7 space-y-4">
 
           {/* Forward Track Camera Viewport */}
-          <div className="glass-card p-4 sm:p-5 border border-navy-700/80 shadow-2xl relative bg-slate-950/90 space-y-3">
+          <div className="rounded-xl p-4 sm:p-5 border border-slate-800 shadow-enterprise relative bg-slate-900 text-white space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="badge bg-navy-900 text-cyan-300 border border-navy-700 text-xs font-mono flex items-center gap-1.5">
+                <span className="badge bg-slate-800 text-cyan-300 border border-slate-700 text-xs font-mono flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
                   <span>FORWARD CAB OPTICAL FEED • CAM-01</span>
                 </span>
@@ -430,7 +430,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
             </div>
 
             {/* Viewport Image with Reticle Overlay */}
-            <div className="relative rounded-2xl overflow-hidden border border-navy-700 bg-slate-950 flex items-center justify-center min-h-[340px] max-h-[440px]">
+            <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex items-center justify-center min-h-[340px] max-h-[440px]">
               <img
                 src={currentScenario.imageUrl}
                 alt="Locomotive forward track view"
@@ -449,18 +449,18 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
 
               {/* Status Stamp on Viewport */}
               <div className="absolute top-3 left-3 pointer-events-none">
-                <div className={`px-3 py-1 rounded-lg font-mono text-xs font-bold border backdrop-blur-md shadow-lg ${
+                <div className={`px-3 py-1 rounded-lg font-mono text-xs font-bold border backdrop-blur-md shadow-sm ${
                   hasDanger
-                    ? 'bg-red-600/90 text-white border-red-400 shadow-glow-red animate-pulse'
+                    ? 'bg-red-600 text-white border-red-400'
                     : hasWarning
-                    ? 'bg-amber-500/90 text-slate-950 border-amber-300 shadow-glow-amber'
-                    : 'bg-emerald-500/90 text-slate-950 border-emerald-300'
+                    ? 'bg-amber-500 text-slate-950 border-amber-300'
+                    : 'bg-emerald-600 text-white border-emerald-400'
                 }`}>
-                  {hasDanger ? '⚠️ TARGET IN TRACK PATH' : hasWarning ? '🔔 PERIMETER CAUTION' : '✅ LINE CLEAR • NO ANIMALS'}
+                  {hasDanger ? 'TARGET IN TRACK PATH' : hasWarning ? 'PERIMETER CAUTION' : 'LINE CLEAR • NO ANIMALS'}
                 </div>
               </div>
 
-              <div className="absolute bottom-3 left-3 right-3 pointer-events-none flex items-center justify-between text-[11px] font-mono text-slate-300 bg-slate-950/80 p-2 rounded-xl border border-navy-800 backdrop-blur-md">
+              <div className="absolute bottom-3 left-3 right-3 pointer-events-none flex items-center justify-between text-[11px] font-mono text-slate-300 bg-slate-950/80 p-2 rounded-lg border border-slate-800 backdrop-blur-md">
                 <span>GPS: 28°36'50.2"N 77°12'32.4"E</span>
                 <span className="text-cyan-400">SECTOR: NR-DELHI-AGRA-CORRIDOR-04</span>
                 <span>YOLOv8 INFERENCE: 32ms</span>
@@ -470,16 +470,16 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
             {/* Scenario Switcher Tabs */}
             <div className="pt-2">
               <div className="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
-                <span>Simulate Corridor Scenarios for Judges:</span>
+                <span>Simulate Corridor Scenarios for Demonstration:</span>
                 <span className="text-cyan-400">Click to switch test</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   onClick={() => { setScenarioIdx(3); setObstacleDistance(2400); }}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                  className={`p-2.5 rounded-lg border text-left transition-colors ${
                     scenarioIdx === 3
-                      ? 'bg-emerald-600 text-white border-emerald-400 shadow-glow-green font-bold'
-                      : 'bg-navy-950/60 border-navy-800 text-slate-300 hover:bg-navy-900'
+                      ? 'bg-emerald-700 text-white border-emerald-500 font-semibold'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-mono">
@@ -491,10 +491,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
 
                 <button
                   onClick={() => { setScenarioIdx(0); setObstacleDistance(1850); }}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                  className={`p-2.5 rounded-lg border text-left transition-colors ${
                     scenarioIdx === 0
-                      ? 'bg-red-600 text-white border-red-400 shadow-glow-red font-bold'
-                      : 'bg-navy-950/60 border-navy-800 text-slate-300 hover:bg-navy-900'
+                      ? 'bg-red-700 text-white border-red-500 font-semibold'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-mono">
@@ -506,10 +506,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
 
                 <button
                   onClick={() => { setScenarioIdx(1); setObstacleDistance(1400); }}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                  className={`p-2.5 rounded-lg border text-left transition-colors ${
                     scenarioIdx === 1
-                      ? 'bg-amber-600 text-slate-950 border-amber-400 shadow-glow-amber font-bold'
-                      : 'bg-navy-950/60 border-navy-800 text-slate-300 hover:bg-navy-900'
+                      ? 'bg-amber-600 text-slate-950 border-amber-400 font-semibold'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-mono">
@@ -521,10 +521,10 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
 
                 <button
                   onClick={() => { setScenarioIdx(2); setObstacleDistance(950); }}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                  className={`p-2.5 rounded-lg border text-left transition-colors ${
                     scenarioIdx === 2
-                      ? 'bg-red-600 text-white border-red-400 shadow-glow-red font-bold'
-                      : 'bg-navy-950/60 border-navy-800 text-slate-300 hover:bg-navy-900'
+                      ? 'bg-red-700 text-white border-red-500 font-semibold'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 text-xs font-mono">
