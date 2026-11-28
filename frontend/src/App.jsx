@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getHealth, getApiBaseUrl } from './services/api'
 import { useDetection } from './hooks/useDetection'
+import { useAnimatedCounter } from './hooks/useAnimatedCounter'
 import { playSound } from './utils/audioAlert'
 import Header from './components/Header'
 import UploadSection from './components/UploadSection'
@@ -20,6 +21,30 @@ const DEFAULT_ZONE = [
 ]
 
 export default function App() {
+  // ── Dynamic Theme Management (Dark / Light Mode) ───────────
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('railvision_theme') || 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('railvision_theme', theme)
+      if (theme === 'light') {
+        document.documentElement.classList.add('light')
+        document.documentElement.classList.remove('dark')
+      } else {
+        document.documentElement.classList.add('dark')
+        document.documentElement.classList.remove('light')
+      }
+    } catch (e) {
+      console.warn('Could not save theme preference', e)
+    }
+  }, [theme])
+
   // ── Backend health & cold-start wake-up manager ─────────────
   // 'online' | 'waking_up' | 'offline'
   const [backendStatus, setBackendStatus] = useState('waking_up')
@@ -75,6 +100,14 @@ export default function App() {
       return next
     })
   }, [])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark'
+      if (soundEnabled) playSound('ping', true)
+      return next
+    })
+  }, [soundEnabled])
 
   // ── Detection state ────────────────────────────────────────
   const {
@@ -254,8 +287,13 @@ export default function App() {
 
   const isProcessing = status === 'uploading' || status === 'processing'
 
+  // ── Smooth Animated Telemetry Counters ────────────────────
+  const criticalThreatsCount = history.filter((h) => h.alertLevel === 'danger').length
+  const animatedInspections = useAnimatedCounter(history.length, 600)
+  const animatedThreats = useAnimatedCounter(criticalThreatsCount, 600)
+
   return (
-    <div className="min-h-screen rail-grid-bg pb-16 selection:bg-cyan-500 selection:text-navy-950">
+    <div className="min-h-screen rail-grid-bg pb-16 selection:bg-cyan-500 selection:text-navy-950 theme-transition">
       <Header
         status={activeTab === 'live' ? 'processing' : status}
         backendStatus={backendStatus}
@@ -264,13 +302,15 @@ export default function App() {
         onToggleSound={toggleSound}
         activeTab={activeTab}
         onTabChange={handleTabChange}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         {/* ── Operational Quick Telemetry Strip ──────────────── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60">
+          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
             <div>
               <p className="text-[11px] font-mono text-slate-400">SURVEILLANCE MODE</p>
               <p className="text-sm sm:text-base font-bold text-slate-200 mt-0.5">
@@ -282,7 +322,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60">
+          <div className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
             <div>
               <p className="text-[11px] font-mono text-slate-400">NEURAL ENGINE</p>
               <p className="text-sm sm:text-base font-bold text-cyan-400 mt-0.5">
@@ -296,13 +336,13 @@ export default function App() {
 
           <div
             onClick={() => handleTabChange('history')}
-            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-cyan-500/50 transition-all"
+            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-cyan-500/50 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] transition-all duration-200"
             title="Click to view full History"
           >
             <div>
               <p className="text-[11px] font-mono text-slate-400">INSPECTIONS LOGGED</p>
               <p className="text-sm sm:text-base font-bold text-slate-200 mt-0.5 font-mono">
-                {history.length} Scan{history.length !== 1 ? 's' : ''}
+                {animatedInspections} Scan{animatedInspections !== 1 ? 's' : ''}
               </p>
             </div>
             <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
@@ -312,13 +352,13 @@ export default function App() {
 
           <div
             onClick={() => handleTabChange('history')}
-            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-red-500/50 transition-all"
+            className="glass-card p-3 sm:p-4 flex items-center justify-between border-navy-700/60 cursor-pointer hover:border-red-500/50 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] transition-all duration-200"
             title="Click to view Critical Threats in History"
           >
             <div>
               <p className="text-[11px] font-mono text-slate-400">THREATS FLAGGED</p>
               <p className="text-sm sm:text-base font-bold text-red-400 mt-0.5 font-mono">
-                {history.filter((h) => h.alertLevel === 'danger').length} Critical
+                {animatedThreats} Critical
               </p>
             </div>
             <div className="w-8 h-8 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
@@ -327,7 +367,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* ── View Switcher: Dedicated History Tab OR Dedicated Loco-Pilot DMI OR Standard Workspace ── */}
+        {/* ── View Switcher: Dedicated History Tab OR Dedicated Loco-Pilot DMI OR Standard Workspace with Fluid Transition ── */}
+        <div key={activeTab} className="animate-fade-in transition-all duration-300">
         {activeTab === 'history' ? (
           /* Full Dedicated History Tab View */
           <div className="space-y-4">
@@ -445,37 +486,70 @@ export default function App() {
 
                   {/* Standby / Idle Welcome Hero */}
                   {status === 'idle' && (
-                    <div className="glass-card p-8 sm:p-12 flex flex-col items-center justify-center gap-5 text-center min-h-[380px] relative overflow-hidden border border-navy-700/80">
-                      {/* Decorative radar background */}
-                      <div className="w-28 h-28 rounded-full border border-cyan-500/20 flex items-center justify-center relative">
-                        <div className="absolute inset-0 rounded-full border border-blue-500/10 animate-ping" />
-                        <div className="w-20 h-20 rounded-full border border-cyan-500/30 flex items-center justify-center bg-navy-900/80 shadow-glow-cyan">
-                          <Train className="w-9 h-9 text-cyan-400" />
+                    <div className="glass-card p-6 sm:p-10 flex flex-col items-center justify-center gap-6 text-center min-h-[420px] relative overflow-hidden border border-slate-200 dark:border-navy-700/80 shadow-2xl">
+                      {/* Interactive Radar Surveillance HUD Scanner */}
+                      <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full border border-cyan-500/30 flex items-center justify-center bg-slate-900/90 dark:bg-navy-950/80 shadow-[0_0_30px_rgba(6,182,212,0.15)] overflow-hidden">
+                        {/* Concentric distance range rings */}
+                        <div className="absolute w-36 h-36 sm:w-40 sm:h-40 rounded-full border border-cyan-500/20 pointer-events-none" />
+                        <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-cyan-500/25 pointer-events-none" />
+                        <div className="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-cyan-500/30 pointer-events-none" />
+
+                        {/* Crosshairs */}
+                        <div className="absolute inset-x-0 top-1/2 h-px bg-cyan-500/25 -translate-y-1/2 pointer-events-none" />
+                        <div className="absolute inset-y-0 left-1/2 w-px bg-cyan-500/25 -translate-x-1/2 pointer-events-none" />
+
+                        {/* Radar sweep beam */}
+                        <div className="absolute inset-0 radar-sweep-beam rounded-full pointer-events-none" />
+
+                        {/* Pulsing Sonar Rings */}
+                        <div className="absolute inset-0 rounded-full border border-cyan-400/30 animate-sonar pointer-events-none" />
+
+                        {/* Track path guidelines */}
+                        <div className="absolute top-0 bottom-0 w-8 border-x border-dashed border-cyan-500/20 pointer-events-none" />
+
+                        {/* Periodic Blips on Grid (Simulated monitored zones) */}
+                        <div className="absolute top-8 right-12 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+                        <div className="absolute bottom-10 left-10 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee] animate-ping" />
+
+                        {/* Center Locomotive Core Sensor */}
+                        <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-cyan-400/50 flex items-center justify-center bg-navy-900/90 shadow-glow-cyan">
+                          <Train className="w-7 h-7 sm:w-8 sm:h-8 text-cyan-400" />
                         </div>
+
+                        {/* Range labels */}
+                        <span className="absolute top-2 right-4 text-[9px] font-mono text-cyan-400/70 font-bold select-none">2.4 KM</span>
+                        <span className="absolute bottom-2 left-4 text-[9px] font-mono text-cyan-400/70 font-bold select-none">SECTOR-4</span>
                       </div>
 
-                      <div className="space-y-2 max-w-md">
-                        <h3 className="text-lg sm:text-xl font-black text-white tracking-wide font-sans">
+                      {/* Header and description */}
+                      <div className="space-y-2 max-w-lg">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-mono font-semibold">
+                          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                          <span>360° AI OPTICAL RADAR STANDBY</span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-wide font-sans">
                           Railway Safety Surveillance Console
                         </h3>
-                        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-sans">
-                          Monitor railway tracks for fauna intrusions. Upload footage, switch to{' '}
-                          <strong className="text-cyan-300 font-semibold">Live Cam</strong> to connect your phone or USB camera, or select a
-                          <strong className="text-cyan-300 font-semibold"> Quick Benchmark Scenario</strong> on the left
-                          to test instant YOLOv8 animal detection, danger zone boundary checks, and collision risk alerts.
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+                          Real-time autonomous track monitoring. Upload track footage, switch to{' '}
+                          <strong className="text-cyan-600 dark:text-cyan-400 font-semibold">Live Cam</strong> to stream from your mobile rear or USB camera, or select a
+                          <strong className="text-cyan-600 dark:text-cyan-400 font-semibold"> Benchmark Scenario</strong> to evaluate instant YOLOv8 fauna classification and collision risk assessment.
                         </p>
                       </div>
 
-                      {/* Quick start pills */}
-                      <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                        <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-navy-800 text-slate-300 border border-navy-700">
+                      {/* Quick start feature pills with hover lift */}
+                      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
                           📱 Mobile Rear Camera Support
                         </span>
-                        <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-navy-800 text-slate-300 border border-navy-700">
+                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
                           ⚡ 10 Animal Classes Supported
                         </span>
-                        <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-navy-800 text-slate-300 border border-navy-700">
+                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
                           📜 Persistent Audit History Log
+                        </span>
+                        <span className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-slate-100 dark:bg-navy-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-navy-700 shadow-sm hover:-translate-y-0.5 transition-transform cursor-default">
+                          🛡️ Kavach Interoperability
                         </span>
                       </div>
                     </div>
@@ -491,6 +565,7 @@ export default function App() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

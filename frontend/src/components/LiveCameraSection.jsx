@@ -464,13 +464,13 @@ export default function LiveCameraSection({
       </div>
 
       {/* Mode Selection Tabs */}
-      <div className="grid grid-cols-3 gap-2 bg-navy-950/60 p-1.5 rounded-xl border border-navy-800">
+      <div className="grid grid-cols-3 gap-2 bg-slate-200/70 dark:bg-navy-950/60 p-1.5 rounded-xl border border-slate-300 dark:border-navy-800">
         <button
           onClick={() => { stopCamera(); setCameraMode('webcam') }}
-          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ${
             cameraMode === 'webcam'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Camera className="w-3.5 h-3.5" />
@@ -478,10 +478,10 @@ export default function LiveCameraSection({
         </button>
         <button
           onClick={() => { stopCamera(); setCameraMode('simulation') }}
-          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ${
             cameraMode === 'simulation'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Video className="w-3.5 h-3.5" />
@@ -489,10 +489,10 @@ export default function LiveCameraSection({
         </button>
         <button
           onClick={() => { stopCamera(); setCameraMode('rtsp') }}
-          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ${
             cameraMode === 'rtsp'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Radio className="w-3.5 h-3.5" />

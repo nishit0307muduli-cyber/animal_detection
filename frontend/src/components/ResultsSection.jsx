@@ -15,16 +15,16 @@ const ANIMAL_EMOJIS = {
 }
 
 /* ── Individual Stat Box ─────────────────────────────────────── */
-function StatBox({ icon, label, value, sub, color = 'text-cyan-400', glow = '' }) {
+function StatBox({ icon, label, value, sub, color = 'text-cyan-500 dark:text-cyan-400', glow = '' }) {
   return (
-    <div className={`bg-navy-950/60 rounded-xl p-3 sm:p-4 flex flex-col justify-between border border-navy-700/70 shadow-sm relative overflow-hidden group ${glow}`}>
+    <div className={`bg-slate-100/90 dark:bg-navy-950/60 rounded-xl p-3 sm:p-4 flex flex-col justify-between border border-slate-200 dark:border-navy-700/70 shadow-sm relative overflow-hidden group hover:border-cyan-500/40 hover:-translate-y-0.5 transition-all duration-200 ${glow}`}>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[11px] font-mono text-slate-400">{label}</span>
-        {icon && <div className="p-1 rounded-lg bg-navy-800/80">{icon}</div>}
+        <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{label}</span>
+        {icon && <div className="p-1 rounded-lg bg-slate-200/70 dark:bg-navy-800/80">{icon}</div>}
       </div>
       <div>
         <span className={`text-xl sm:text-2xl font-black font-mono tracking-tight ${color}`}>{value}</span>
-        {sub && <p className="text-[10px] text-slate-400 mt-0.5 font-mono">{sub}</p>}
+        {sub && <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">{sub}</p>}
       </div>
     </div>
   )
@@ -104,14 +104,14 @@ function ImageResults({ result, previewUrl }) {
   return (
     <div className="space-y-5 animate-fade-in">
       {/* View Mode Switcher & Stats Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-navy-950/40 p-2.5 rounded-xl border border-navy-800">
-        <div className="flex items-center gap-1 bg-navy-900/90 p-1 rounded-lg border border-navy-700/80">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-100/90 dark:bg-navy-950/40 p-2.5 rounded-xl border border-slate-200 dark:border-navy-800">
+        <div className="flex items-center gap-1 bg-slate-200/80 dark:bg-navy-900/90 p-1 rounded-lg border border-slate-300 dark:border-navy-700/80">
           <button
             onClick={() => setViewMode('annotated')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 ${
               viewMode === 'annotated'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -119,10 +119,10 @@ function ImageResults({ result, previewUrl }) {
           </button>
           <button
             onClick={() => setViewMode('original')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 ${
               viewMode === 'original'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -131,21 +131,21 @@ function ImageResults({ result, previewUrl }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
             RES: {result.image_size?.width ?? 800}×{result.image_size?.height ?? 500}
           </span>
-          <span className="text-slate-600">•</span>
-          <span className="text-[11px] font-mono text-cyan-400">
+          <span className="text-slate-400 dark:text-slate-600">•</span>
+          <span className="text-[11px] font-mono font-bold text-cyan-600 dark:text-cyan-400">
             YOLOv8n
           </span>
         </div>
       </div>
 
       {/* Main Image Viewport with HUD Elements */}
-      <div className="rounded-2xl overflow-hidden border border-navy-700/90 bg-navy-950 relative shadow-2xl group">
+      <div className="rounded-2xl overflow-hidden border border-slate-300 dark:border-navy-700/90 bg-slate-950 relative shadow-2xl group">
         {/* Top telemetry bar */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
-          <div className="badge bg-navy-900/90 backdrop-blur-md border border-navy-700/80 text-cyan-300 text-[11px] font-mono px-3 py-1 shadow-lg">
+          <div className="badge bg-slate-900/90 dark:bg-navy-900/90 backdrop-blur-md border border-slate-700 dark:border-navy-700/80 text-cyan-300 text-[11px] font-mono px-3 py-1 shadow-lg">
             {viewMode === 'annotated' ? '🟢 YOLOv8 NEURAL OVERLAY' : '⚪ SENSOR RAW FEED'}
           </div>
           {hasDanger && (
@@ -156,7 +156,7 @@ function ImageResults({ result, previewUrl }) {
         </div>
 
         {/* The Image */}
-        <div className="relative flex items-center justify-center min-h-64 max-h-[520px] bg-navy-950 overflow-hidden">
+        <div className="relative flex items-center justify-center min-h-64 max-h-[520px] bg-slate-950 overflow-hidden">
           <img
             src={imageSrc}
             alt="Railway detection inspection"
@@ -166,7 +166,7 @@ function ImageResults({ result, previewUrl }) {
           {/* Interactive crosshair reticle when an animal card is hovered */}
           {hoveredDet && hoveredDet.bbox && result.image_size && (
             <div
-              className="absolute border-2 border-red-500 bg-red-500/25 pointer-events-none transition-all duration-200 shadow-glow-red flex items-start justify-end p-1"
+              className="absolute border-2 border-red-500 bg-red-500/25 pointer-events-none transition-all duration-300 ease-out shadow-glow-red flex items-start justify-end p-1 animate-scale-in"
               style={{
                 left: `${(hoveredDet.bbox.x1 / result.image_size.width) * 100}%`,
                 top: `${(hoveredDet.bbox.y1 / result.image_size.height) * 100}%`,
@@ -182,7 +182,7 @@ function ImageResults({ result, previewUrl }) {
         </div>
 
         {/* Bottom scanner info banner */}
-        <div className="p-3 bg-navy-950/90 backdrop-blur-md border-t border-navy-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+        <div className="p-3 bg-slate-900/95 dark:bg-navy-950/90 backdrop-blur-md border-t border-slate-800 dark:border-navy-800 flex items-center justify-between text-xs text-slate-400 font-mono">
           <span className="truncate max-w-xs">{result.filename ?? 'surveillance_capture.jpg'}</span>
           <span className="text-cyan-400">FPS EQUIV: ~{((1 / (result.processing_time || 0.035))).toFixed(0)} FPS</span>
         </div>
@@ -195,40 +195,40 @@ function ImageResults({ result, previewUrl }) {
           label="FAUNA DETECTED"
           value={result.count}
           sub={`${detections.filter(d => d.in_danger_zone).length} within danger zone`}
-          color={result.count > 0 ? (hasDanger ? 'text-red-400' : 'text-amber-400') : 'text-emerald-400'}
+          color={result.count > 0 ? (hasDanger ? 'text-red-500 dark:text-red-400' : 'text-amber-500 dark:text-amber-400') : 'text-emerald-500 dark:text-emerald-400'}
         />
         <StatBox
           icon={<Clock className="w-4 h-4 text-amber-400" />}
           label="INFERENCE SPEED"
           value={`${((result.processing_time || 0.04) * 1000).toFixed(0)} ms`}
           sub="YOLOv8 Edge Neural Engine"
-          color="text-amber-300"
+          color="text-amber-500 dark:text-amber-300"
         />
         <StatBox
           icon={<Cpu className="w-4 h-4 text-cyan-400" />}
           label="CONFIDENCE FILTER"
           value={`${((result.confidence_threshold || 0.4) * 100).toFixed(0)}%`}
           sub="Rejection Floor"
-          color="text-cyan-300"
+          color="text-cyan-600 dark:text-cyan-300"
         />
         <StatBox
           icon={<ShieldCheck className="w-4 h-4 text-emerald-400" />}
           label="TRACK SAFETY"
           value={hasDanger ? 'CRITICAL' : detections.length > 0 ? 'CAUTION' : 'CLEAR'}
           sub="Perimeter Assessment"
-          color={hasDanger ? 'text-red-400' : detections.length > 0 ? 'text-amber-400' : 'text-emerald-400'}
+          color={hasDanger ? 'text-red-500 dark:text-red-400' : detections.length > 0 ? 'text-amber-500 dark:text-amber-400' : 'text-emerald-500 dark:text-emerald-400'}
         />
       </div>
 
       {/* Detected Animals Interactive List */}
       {detections.length > 0 ? (
-        <div className="space-y-3 bg-navy-950/40 p-4 rounded-2xl border border-navy-800/80">
+        <div className="space-y-3 bg-slate-100/90 dark:bg-navy-950/40 p-4 rounded-2xl border border-slate-200 dark:border-navy-800/80">
           <div className="flex items-center justify-between">
             <p className="section-title">
-              <Crosshair className="w-3.5 h-3.5 text-cyan-400" />
+              <Crosshair className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
               <span>Target Animal Detections ({detections.length})</span>
             </p>
-            <span className="text-[11px] text-slate-400 font-mono">Hover to spotlight target</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Hover to spotlight target</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -239,22 +239,22 @@ function ImageResults({ result, previewUrl }) {
                   key={i}
                   onMouseEnter={() => setHoveredDet(det)}
                   onMouseLeave={() => setHoveredDet(null)}
-                  className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${
+                  className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between hover:-translate-y-0.5 hover:shadow-md ${
                     inZone
                       ? 'bg-red-500/10 border-red-500/40 hover:bg-red-500/20 shadow-sm shadow-red-950'
-                      : 'bg-navy-800/70 border-navy-700/80 hover:bg-navy-750 hover:border-slate-500'
+                      : 'bg-white/80 dark:bg-navy-800/70 border-slate-200 dark:border-navy-700/80 hover:bg-slate-50 dark:hover:bg-navy-750 hover:border-cyan-500/40'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl p-1 bg-navy-900 rounded-lg border border-navy-700/80">
+                    <span className="text-2xl p-1 bg-slate-100 dark:bg-navy-900 rounded-lg border border-slate-200 dark:border-navy-700/80">
                       {ANIMAL_EMOJIS[det.label] ?? '🐾'}
                     </span>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-sm text-slate-200 capitalize font-sans">{det.label}</span>
-                        <span className="text-[10px] font-mono text-slate-400">#{i + 1}</span>
+                        <span className="font-bold text-sm text-slate-800 dark:text-slate-200 capitalize font-sans">{det.label}</span>
+                        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">#{i + 1}</span>
                       </div>
-                      <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                      <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
                         Pos: [{det.bbox?.x1 ?? 0}, {det.bbox?.y1 ?? 0}]
                       </p>
                     </div>
@@ -262,16 +262,16 @@ function ImageResults({ result, previewUrl }) {
 
                   <div className="flex flex-col items-end gap-1">
                     <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
-                      inZone ? 'bg-red-500 text-white' : 'bg-blue-500/20 text-cyan-300 border border-blue-500/30'
+                      inZone ? 'bg-red-500 text-white' : 'bg-blue-500/15 text-blue-600 dark:text-cyan-300 border border-blue-500/30'
                     }`}>
                       {(det.confidence * 100).toFixed(0)}%
                     </span>
                     {inZone ? (
-                      <span className="text-[10px] font-mono font-bold text-red-400 flex items-center gap-0.5 animate-pulse">
+                      <span className="text-[10px] font-mono font-bold text-red-500 dark:text-red-400 flex items-center gap-0.5 animate-pulse">
                         ⚠️ IN DANGER
                       </span>
                     ) : (
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                         Perimeter
                       </span>
                     )}
@@ -284,17 +284,16 @@ function ImageResults({ result, previewUrl }) {
       ) : (
         <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center flex flex-col items-center justify-center">
           <ShieldCheck className="w-10 h-10 text-emerald-400 mb-2" />
-          <h4 className="font-bold text-emerald-300 text-base">No Animals Are Detected</h4>
-          <p className="text-xs text-slate-300 mt-1 max-w-md">
+          <h4 className="font-bold text-emerald-600 dark:text-emerald-300 text-base">No Animals Are Detected</h4>
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-md">
             The neural inference engine scanned the full camera frame with a confidence threshold of{' '}
             {((result.confidence_threshold || 0.4) * 100).toFixed(0)}% and detected 0 animals.
           </p>
-          <span className="mt-3 text-[11px] font-mono text-emerald-400 bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30 font-bold">
+          <span className="mt-3 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30 font-bold">
             ✅ TRACK PATH CLEAR • 0 OBSTRUCTIONS
           </span>
         </div>
       )}
-
       {/* Visual Analytics Chart (Recharts) */}
       {chartData.length > 0 && (
         <div className="space-y-3 bg-navy-950/40 p-4 rounded-2xl border border-navy-800/80">
@@ -531,27 +530,64 @@ function VideoProgress({ job, uploadPct, status }) {
     : Math.round((job?.progress ?? 0) * 100)
   const label = isUploading ? 'Uploading Video Stream…' : (job?.message ?? 'Processing Neural Inference…')
 
+  const currentStep = isUploading ? 1 : pct < 40 ? 2 : pct < 85 ? 3 : 4
+  const steps = [
+    { num: 1, label: 'Upload' },
+    { num: 2, label: 'Keyframes' },
+    { num: 3, label: 'Inference' },
+    { num: 4, label: 'Synthesis' },
+  ]
+
   return (
-    <div className="space-y-3 animate-fade-in p-5 bg-navy-950/60 rounded-2xl border border-navy-700/80 shadow-2xl relative overflow-hidden">
+    <div className="space-y-4 animate-fade-in p-5 bg-slate-100/90 dark:bg-navy-950/60 rounded-2xl border border-slate-200 dark:border-navy-700/80 shadow-2xl relative overflow-hidden">
+      {/* Top telemetry bar */}
       <div className="flex justify-between items-center text-xs font-mono">
-        <span className="text-slate-300 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-          <span>{label}</span>
+        <span className="text-slate-700 dark:text-slate-300 flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
+          <span className="font-semibold">{label}</span>
         </span>
-        <span className="font-bold text-cyan-300 text-sm">{pct}%</span>
+        <span className="font-bold text-cyan-600 dark:text-cyan-300 text-sm">{pct}%</span>
       </div>
 
-      <div className="h-2.5 bg-navy-900 rounded-full overflow-hidden p-0.5 border border-navy-700/80">
+      {/* Progress Track */}
+      <div className="h-3 bg-slate-200 dark:bg-navy-900 rounded-full overflow-hidden p-0.5 border border-slate-300 dark:border-navy-700/80 relative">
         <div
           className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 rounded-full transition-all duration-300 shadow-glow-cyan"
-          style={{ width: `${pct}%` }}
+          style={{ width: `${Math.max(5, pct)}%` }}
         />
+        <div className="absolute inset-0 skeleton-shimmer opacity-30 pointer-events-none" />
+      </div>
+
+      {/* Stepper HUD */}
+      <div className="grid grid-cols-4 gap-2 pt-1">
+        {steps.map((s) => {
+          const isActive = s.num === currentStep
+          const isDone = s.num < currentStep
+          return (
+            <div
+              key={s.num}
+              className={`p-2 rounded-lg text-center transition-all duration-200 border ${
+                isActive
+                  ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-600 dark:text-cyan-300 shadow-sm scale-[1.02]'
+                  : isDone
+                  ? 'bg-slate-200/50 dark:bg-navy-800/40 border-slate-300/60 dark:border-navy-700/60 text-slate-500 dark:text-slate-400'
+                  : 'bg-transparent border-transparent text-slate-400 dark:text-slate-600'
+              }`}
+            >
+              <div className="text-[10px] font-mono font-bold">STAGE {s.num}</div>
+              <div className="text-[11px] truncate font-sans">{s.label}</div>
+            </div>
+          )
+        })}
       </div>
 
       {job && (
-        <div className="flex justify-between items-center text-[11px] text-slate-400 font-mono">
+        <div className="flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 font-mono pt-1 border-t border-slate-200 dark:border-navy-800/80">
           <span>Processed: {job.frames_processed} / {job.total_frames || '?'} frames</span>
-          <span className="text-cyan-400 animate-pulse">Running YOLOv8 frame extractor</span>
+          <span className="text-cyan-600 dark:text-cyan-400 animate-pulse flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+            YOLOv8 Edge Frame Extractor
+          </span>
         </div>
       )}
     </div>
@@ -566,12 +602,12 @@ export default function ResultsSection({
   if (status === 'idle') return null
 
   return (
-    <div className="glass-card p-5 space-y-5 border border-navy-700/80 shadow-2xl">
+    <div className="glass-card p-5 space-y-5 border border-slate-200 dark:border-navy-700/80 shadow-2xl">
       <div className="flex items-center justify-between">
         <p className="section-title">
           {activeTab === 'image'
-            ? <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
-            : <Film  className="w-3.5 h-3.5 text-cyan-400" />}
+            ? <ImageIcon className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
+            : <Film  className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />}
           <span>Neural Vision Telemetry Results</span>
         </p>
         <button id="reset-btn" className="btn-secondary text-xs py-1 px-3" onClick={onReset}>
@@ -584,16 +620,63 @@ export default function ResultsSection({
         <VideoProgress job={videoJob} uploadPct={uploadPct} status={status} />
       )}
 
-      {/* Image Uploading / Processing Spinner */}
-      {status === 'uploading' && activeTab === 'image' && (
-        <div className="flex flex-col items-center justify-center gap-3 text-slate-300 py-12 rounded-xl bg-navy-950/40 border border-navy-800">
-          <div className="relative">
-            <div className="w-10 h-10 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
-            <Target className="w-4 h-4 text-cyan-400 absolute inset-0 m-auto animate-pulse" />
+      {/* Image Uploading / Processing Skeleton HUD */}
+      {(status === 'uploading' || status === 'processing') && activeTab === 'image' && (
+        <div className="space-y-4 animate-fade-in">
+          {/* High-tech Viewport Skeleton with Laser Scanner */}
+          <div className="relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-100 dark:bg-navy-950 min-h-[300px] max-h-[440px] flex flex-col items-center justify-center p-6 shadow-2xl">
+            {/* Shimmer background */}
+            <div className="absolute inset-0 skeleton-shimmer opacity-40 dark:opacity-25" />
+            
+            {/* Corner HUD brackets */}
+            <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-cyan-400" />
+            <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-cyan-400" />
+            <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-cyan-400" />
+            <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-cyan-400" />
+
+            {/* Laser scanning beam */}
+            <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_15px_#22d3ee] animate-scan pointer-events-none" />
+
+            {/* Central Animated Reticle & Progress Status */}
+            <div className="relative z-10 flex flex-col items-center text-center space-y-3 max-w-sm">
+              <div className="relative">
+                <div className="w-16 h-16 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Target className="w-6 h-6 text-cyan-400 animate-pulse" />
+                </div>
+              </div>
+
+              <div>
+                <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+                  AI Optical Pipeline Active
+                </span>
+                <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-2 font-mono">
+                  Executing YOLOv8 Inference…
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">
+                  Scanning ballast bed, danger zones & fauna bounds
+                </p>
+              </div>
+
+              {/* Step indicator pills */}
+              <div className="flex items-center gap-1.5 pt-2">
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-300">
+                  Feature Tensor Extraction • 384×640
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="text-center font-mono text-xs">
-            <p className="font-semibold text-slate-200">Executing YOLOv8 Inference…</p>
-            <p className="text-slate-500 text-[11px] mt-0.5">Scanning ballast bed & boundary polygon</p>
+
+          {/* Skeleton KPI Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-24 rounded-xl bg-slate-100 dark:bg-navy-950/60 border border-slate-200 dark:border-navy-800/80 p-3 flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute inset-0 skeleton-shimmer" />
+                <div className="w-16 h-3 bg-slate-200 dark:bg-navy-800 rounded relative z-10" />
+                <div className="w-24 h-6 bg-slate-200 dark:bg-navy-800 rounded relative z-10" />
+              </div>
+            ))}
           </div>
         </div>
       )}

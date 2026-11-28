@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import {
   Train, Activity, AlertTriangle, CheckCircle2, Loader2, Wifi, WifiOff,
   Volume2, VolumeX, Shield, Info, Server, Settings, ExternalLink, RefreshCw,
-  Building2, FileText, Sparkles
+  Building2, FileText, Sparkles, Sun, Moon
 } from 'lucide-react'
 import { getApiBaseUrl, setApiBaseUrl } from '../services/api'
 import GovtPitchModal from './GovtPitchModal'
@@ -22,7 +22,9 @@ export default function Header({
   soundEnabled,
   onToggleSound,
   activeTab,
-  onTabChange
+  onTabChange,
+  theme = 'dark',
+  onToggleTheme,
 }) {
   const [time, setTime] = useState('')
   const [showInfo, setShowInfo] = useState(false)
@@ -69,16 +71,16 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-navy-950/85 backdrop-blur-xl border-b border-navy-800/80 px-4 sm:px-8 py-3.5 shadow-2xl">
+      <header className="sticky top-0 z-40 backdrop-blur-xl border-b border-navy-800/80 px-4 sm:px-8 py-3.5 shadow-2xl transition-all duration-300 theme-transition" style={{ backgroundColor: 'var(--header-bg)' }}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
 
           {/* Brand & Project Identity */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-blue-500/20">
+            <div className="flex items-center gap-3 group cursor-pointer" onClick={() => onTabChange && onTabChange('image')}>
+              <div className="relative transition-transform duration-300 group-hover:scale-105">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-lg shadow-blue-500/25">
                   <div className="w-full h-full bg-navy-950 rounded-[14px] flex items-center justify-center">
-                    <Train className="w-5 h-5 text-cyan-400" />
+                    <Train className="w-5 h-5 text-cyan-400 group-hover:rotate-6 transition-transform duration-300" />
                   </div>
                 </div>
                 <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
@@ -89,8 +91,8 @@ export default function Header({
 
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-1.5 font-sans">
-                    RAIL<span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400">VISION</span>
+                  <h1 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-1.5 font-sans">
+                    <span className="transition-colors duration-300">RAIL</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400">VISION</span>
                     <span className="text-xs px-2 py-0.5 rounded font-mono font-semibold bg-blue-500/10 text-cyan-400 border border-blue-500/25 ml-1">
                       AI v2.4
                     </span>
@@ -124,14 +126,32 @@ export default function Header({
           </div>
 
           {/* Telemetry, Controls & Operational Status */}
-          <div className="flex items-center flex-wrap justify-end gap-2 sm:gap-3 w-full md:w-auto">
+          <div className="flex items-center flex-wrap justify-end gap-2 sm:gap-2.5 w-full md:w-auto">
+            {/* Dynamic Animated Sun / Moon Theme Toggle */}
+            {onToggleTheme && (
+              <button
+                onClick={onToggleTheme}
+                title={theme === 'dark' ? 'Switch to Clean Light Command Mode' : 'Switch to Deep Tactical Dark Mode'}
+                className="relative p-2 rounded-xl border border-navy-700/80 bg-navy-900/80 hover:bg-navy-800 text-slate-300 hover:text-white transition-all duration-300 hover:scale-105 active:scale-95 group shadow-sm flex items-center justify-center cursor-pointer"
+                aria-label="Toggle visual theme"
+              >
+                <div className="relative w-4 h-4 flex items-center justify-center">
+                  {theme === 'dark' ? (
+                    <Moon className="w-4 h-4 text-cyan-400 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-500 transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110" />
+                  )}
+                </div>
+              </button>
+            )}
+
             {/* Loco-Pilot Driver In-Cab HUD Switcher */}
             {onTabChange && (
               <button
                 onClick={() => onTabChange(activeTab === 'loco' ? 'image' : 'loco')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm hover:scale-[1.02] active:scale-95 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
                   activeTab === 'loco'
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border border-cyan-400 shadow-glow-cyan font-bold'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border border-cyan-400 shadow-glow-cyan font-bold scale-[1.02]'
                     : 'bg-navy-900/90 text-cyan-300 border border-cyan-500/30 hover:border-cyan-400'
                 }`}
                 title="Switch to Locomotive Driver In-Cab HUD Console (Kavach TCAS DMI)"
@@ -144,7 +164,7 @@ export default function Header({
             {/* Government / Ministry Pitch Deck Button */}
             <button
               onClick={() => setShowPitchModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-yellow-500/20 text-amber-300 border border-amber-500/40 hover:border-amber-400 transition-all shadow-sm hover:scale-[1.02] active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-yellow-500/20 text-amber-300 border border-amber-500/40 hover:border-amber-400 transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               title="Open Official Government & Ministry Briefing Whitepaper"
             >
               <Building2 className="w-3.5 h-3.5 text-amber-400" />
@@ -153,7 +173,7 @@ export default function Header({
             </button>
 
             {/* Operations Clock */}
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900/90 border border-navy-700/60 text-xs font-mono text-slate-300">
+            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-900/90 border border-navy-700/60 text-xs font-mono text-slate-300 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               <span className="text-slate-500">TRACK TIME:</span>
               <span className="text-cyan-300 font-semibold">{time || '00:00:00'}</span>
@@ -163,7 +183,7 @@ export default function Header({
             <button
               onClick={onToggleSound}
               title={soundEnabled ? 'Audio Alerts: Enabled (Click to mute)' : 'Audio Alerts: Muted (Click to enable)'}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
                 soundEnabled
                   ? 'bg-blue-500/10 text-cyan-400 border-blue-500/30 hover:bg-blue-500/20 shadow-sm shadow-blue-500/10'
                   : 'bg-navy-900 text-slate-500 border-navy-700 hover:text-slate-300'
@@ -182,13 +202,13 @@ export default function Header({
               )}
             </button>
 
-            {/* Interactive Backend Connectivity Status Pill */}
+            {/* Interactive Backend Connectivity Status Pill with Sonar Radar Wave */}
             <button
               onClick={() => setShowServerModal(true)}
               title="Click to configure cloud backend server or check connection"
-              className={`flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-xl border transition-all hover:scale-[1.02] active:scale-95 ${
+              className={`flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
                 backendStatus === 'online'
-                  ? 'bg-safe-500/10 text-safe-300 border-safe-500/30 hover:bg-safe-500/20'
+                  ? 'bg-safe-500/10 text-safe-300 border-safe-500/30 hover:bg-safe-500/20 shadow-sm shadow-safe-500/10'
                   : backendStatus === 'waking_up'
                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 animate-pulse'
                   : 'bg-alert-500/15 text-alert-400 border-alert-500/30 hover:bg-alert-500/25'
@@ -196,6 +216,10 @@ export default function Header({
             >
               {backendStatus === 'online' ? (
                 <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
                   <Wifi className="w-3.5 h-3.5 text-safe-400" />
                   <span className="hidden sm:inline">BACKEND ONLINE</span>
                   <span className="sm:hidden">ONLINE</span>
@@ -217,7 +241,7 @@ export default function Header({
             </button>
 
             {/* Current Processing Status Pill */}
-            <div className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border ${bg} ${border} ${color}`}>
+            <div className={`flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all duration-300 ${bg} ${border} ${color}`}>
               <span className={`w-2 h-2 rounded-full ${dot} ${pulse ? 'animate-pulse' : ''}`} />
               <Icon className={`w-3.5 h-3.5 ${spin ? 'animate-spin' : ''}`} />
               <span className="font-mono tracking-wider">{label.toUpperCase()}</span>
@@ -226,7 +250,7 @@ export default function Header({
             {/* Research Prototype Info Button */}
             <button
               onClick={() => setShowInfo(!showInfo)}
-              className="p-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-400 hover:text-slate-200 border border-navy-700/60 transition"
+              className="p-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-400 hover:text-slate-200 border border-navy-700/60 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-sm"
               title="System Research Information"
             >
               <Info className="w-4 h-4" />

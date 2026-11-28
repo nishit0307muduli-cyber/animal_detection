@@ -145,7 +145,7 @@ export default function UploadSection({
                   key={demo.id}
                   onClick={() => onSelectDemo(demo)}
                   disabled={disabled}
-                  className="flex flex-col text-left p-2.5 rounded-xl bg-navy-800/60 hover:bg-navy-750/90 border border-navy-700/60 hover:border-cyan-500/50 transition-all duration-200 group active:scale-[0.98] relative overflow-hidden"
+                  className="flex flex-col text-left p-2.5 rounded-xl bg-navy-800/60 hover:bg-navy-750/90 border border-navy-700/60 hover:border-cyan-500/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg group active:scale-[0.97] relative overflow-hidden cursor-pointer"
                 >
                   <div className="flex items-center justify-between w-full mb-1">
                     <span className="text-xl group-hover:scale-110 transition-transform duration-200">
@@ -173,27 +173,36 @@ export default function UploadSection({
         <div className="space-y-2">
           <div
             id="drop-zone"
-            className={`drop-zone relative h-44 group ${dragging ? 'active' : ''} ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
+            className={`drop-zone relative h-44 group ${
+              dragging
+                ? 'active border-cyan-400 bg-cyan-500/15 shadow-glow-cyan scale-[1.01]'
+                : ''
+            } ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
             onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             onClick={() => inputRef.current?.click()}
           >
+            {/* Ambient scanning laser line when dragging */}
+            {dragging && (
+              <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-scan shadow-glow-cyan pointer-events-none" />
+            )}
+
             {/* Cyberpunk corner brackets */}
-            <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-slate-600 group-hover:border-cyan-400 transition-colors" />
-            <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-slate-600 group-hover:border-cyan-400 transition-colors" />
-            <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-slate-600 group-hover:border-cyan-400 transition-colors" />
-            <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-slate-600 group-hover:border-cyan-400 transition-colors" />
+            <div className={`absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 transition-colors duration-200 ${dragging ? 'border-cyan-300' : 'border-slate-500/60 group-hover:border-cyan-400'}`} />
+            <div className={`absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 transition-colors duration-200 ${dragging ? 'border-cyan-300' : 'border-slate-500/60 group-hover:border-cyan-400'}`} />
+            <div className={`absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 transition-colors duration-200 ${dragging ? 'border-cyan-300' : 'border-slate-500/60 group-hover:border-cyan-400'}`} />
+            <div className={`absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 transition-colors duration-200 ${dragging ? 'border-cyan-300' : 'border-slate-500/60 group-hover:border-cyan-400'}`} />
 
             {/* Icon with glowing pulse */}
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300
-              ${dragging ? 'bg-cyan-500/25 text-cyan-300 scale-110' : 'bg-navy-800 text-slate-400 group-hover:text-cyan-400 group-hover:bg-navy-750'}`}>
-              <Upload className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-sm
+              ${dragging ? 'bg-cyan-500/25 text-cyan-300 scale-110 shadow-glow-cyan' : 'bg-navy-800 text-slate-400 group-hover:text-cyan-400 group-hover:bg-navy-750 group-hover:-translate-y-0.5'}`}>
+              <Upload className={`w-5 h-5 transition-transform duration-200 ${dragging ? 'animate-bounce' : 'group-hover:-translate-y-0.5'}`} />
             </div>
 
             <div className="text-center px-4">
-              <p className="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white transition-colors">
-                {dragging ? 'Release to upload immediately' : 'Drop track camera feed here'}
+              <p className="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white transition-colors duration-200">
+                {dragging ? 'Release to upload & scan immediately' : 'Drop track camera feed here'}
               </p>
               <p className="text-[11px] text-slate-400 mt-1 font-mono">
                 {activeTab === 'image'
@@ -205,7 +214,7 @@ export default function UploadSection({
             <button
               id="browse-btn"
               type="button"
-              className="btn-secondary text-xs py-1.5 px-3.5 bg-navy-800/90 hover:bg-navy-700"
+              className="btn-secondary text-xs py-1.5 px-3.5"
               onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}
               disabled={disabled}
             >
