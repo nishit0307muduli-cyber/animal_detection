@@ -21,29 +21,72 @@ const DEFAULT_ZONE = [
 ]
 
 export default function App() {
-  // ── Dynamic Theme Management (Dark / Light Mode) ───────────
+  // ── Dynamic Theme Management (Light / System / Dark) ───────
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('railvision_theme') || 'dark'
+      const saved = localStorage.getItem('railvision_theme')
+      return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system'
     } catch {
-      return 'dark'
+      return 'system'
     }
   })
+
+  const [systemTheme, setSystemTheme] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    return 'dark'
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e) => {
+      setSystemTheme(e.matches ? 'dark' : 'light')
+    }
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  const resolvedTheme = theme === 'system' ? systemTheme : theme
+  const isFirstThemeRender = useRef(true)
+  const themeTimerRef = useRef(null)
 
   useEffect(() => {
     try {
       localStorage.setItem('railvision_theme', theme)
-      if (theme === 'light') {
-        document.documentElement.classList.add('light')
-        document.documentElement.classList.remove('dark')
-      } else {
-        document.documentElement.classList.add('dark')
-        document.documentElement.classList.remove('light')
-      }
     } catch (e) {
       console.warn('Could not save theme preference', e)
     }
   }, [theme])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (isFirstThemeRender.current) {
+      isFirstThemeRender.current = false
+      root.classList.toggle('light', resolvedTheme === 'light')
+      root.classList.toggle('dark', resolvedTheme === 'dark')
+      return
+    }
+
+    root.classList.add('theme-transitioning')
+    // Force style flush so synchronized transition rules apply before class toggle
+    void root.offsetHeight
+    root.classList.toggle('light', resolvedTheme === 'light')
+    root.classList.toggle('dark', resolvedTheme === 'dark')
+
+    if (themeTimerRef.current) clearTimeout(themeTimerRef.current)
+    themeTimerRef.current = setTimeout(() => {
+      root.classList.remove('theme-transitioning')
+    }, 520)
+  }, [resolvedTheme])
+
+  useEffect(() => {
+    return () => {
+      if (themeTimerRef.current) clearTimeout(themeTimerRef.current)
+      document.documentElement.classList.remove('theme-transitioning')
+    }
+  }, [])
 
   // ── Backend health & cold-start wake-up manager ─────────────
   // 'online' | 'waking_up' | 'offline'
@@ -101,11 +144,11 @@ export default function App() {
     })
   }, [])
 
-  const toggleTheme = useCallback(() => {
+  const setThemePreference = useCallback((nextTheme) => {
     setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark'
+      if (prev === nextTheme) return prev
       if (soundEnabled) playSound('ping', true)
-      return next
+      return nextTheme
     })
   }, [soundEnabled])
 
@@ -303,7 +346,8 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         theme={theme}
-        onToggleTheme={toggleTheme}
+        resolvedTheme={resolvedTheme}
+        onChangeTheme={setThemePreference}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
@@ -528,7 +572,7 @@ export default function App() {
                           </div>
                           {/* Steel Rails */}
                           <div className="absolute inset-x-0 top-1/2 -translate-y-2 h-0.5 bg-slate-400 dark:bg-slate-500 shadow-sm" />
-                          <div className="absolute inset-x-0 top-1/2 translate-y-2 h-0.5 bg-slate-400 dark:dark:bg-slate-500 shadow-sm" />
+                          <div className="absolute inset-x-0 top-1/2 translate-y-2 h-0.5 bg-slate-400 dark:bg-slate-500 shadow-sm" />
 
                           {/* Locomotive Position Icon */}
                           <div className="absolute left-6 z-10 flex items-center gap-2 bg-blue-600 text-white text-[11px] font-mono px-2 py-0.5 rounded shadow-sm">

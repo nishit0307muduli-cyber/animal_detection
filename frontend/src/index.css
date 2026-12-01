@@ -42,20 +42,31 @@
     min-height: 100vh;
     color: var(--text-primary);
     @apply font-sans antialiased selection:bg-blue-600 selection:text-white;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 480ms cubic-bezier(0.22, 1, 0.36, 1), color 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Synchronized butter-smooth theme interpolation across all UI surfaces */
+  html.theme-transitioning,
+  html.theme-transitioning *:not(.theme-pill-slider),
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color, text-decoration-color !important;
+    transition-duration: 480ms !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-delay: 0ms !important;
   }
 
   /* Enterprise subtle grid overlay (engineering blueprint feel) */
   .enterprise-grid-bg {
     background-size: 40px 40px;
     background-image: 
-      linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(100, 116, 139, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(100, 116, 139, 0.055) 1px, transparent 1px);
   }
   html.light .enterprise-grid-bg {
     background-image: 
-      linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+      linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -82,7 +93,16 @@
     border: 1px solid var(--border-color);
     border-radius: 0.75rem;
     box-shadow: var(--card-shadow);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+                color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .theme-pill-slider {
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .enterprise-card:hover {

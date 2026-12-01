@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import {
   Train, Activity, AlertTriangle, CheckCircle2, Loader2, Wifi, WifiOff,
   Volume2, VolumeX, Shield, Info, Server, Settings, ExternalLink, RefreshCw,
-  Building2, FileText, Sun, Moon, Clock
+  Building2, FileText, Sun, Moon, Monitor, Clock
 } from 'lucide-react'
 import { getApiBaseUrl, setApiBaseUrl } from '../services/api'
 import GovtPitchModal from './GovtPitchModal'
@@ -23,8 +23,9 @@ export default function Header({
   onToggleSound,
   activeTab,
   onTabChange,
-  theme = 'dark',
-  onToggleTheme,
+  theme = 'system',
+  resolvedTheme = 'dark',
+  onChangeTheme,
 }) {
   const [time, setTime] = useState('')
   const [showInfo, setShowInfo] = useState(false)
@@ -104,15 +105,6 @@ export default function Header({
 
             {/* Mobile Header Quick Actions */}
             <div className="flex items-center gap-1.5 md:hidden">
-              {onToggleTheme && (
-                <button
-                  onClick={onToggleTheme}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-                  aria-label="Toggle theme"
-                >
-                  {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-600" />}
-                </button>
-              )}
               <button
                 onClick={() => setShowPitchModal(true)}
                 className="px-2 py-1 text-[11px] font-medium rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300"
@@ -124,20 +116,70 @@ export default function Header({
 
           {/* Telemetry, Controls & Operational Status */}
           <div className="flex items-center flex-wrap justify-end gap-2 sm:gap-2.5 w-full md:w-auto">
-            {/* Dynamic Light / Dark Theme Switcher */}
-            {onToggleTheme && (
-              <button
-                onClick={onToggleTheme}
-                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shadow-sm flex items-center justify-center cursor-pointer"
-                aria-label="Toggle visual mode"
+            {/* Segmented Light / System / Dark Theme Switcher */}
+            {onChangeTheme && (
+              <div
+                role="radiogroup"
+                aria-label="Theme preference"
+                className="relative inline-grid grid-cols-3 items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-900/90 shadow-subtle"
               >
-                {theme === 'dark' ? (
-                  <Moon className="w-4 h-4 text-blue-400" />
-                ) : (
-                  <Sun className="w-4 h-4 text-amber-600" />
-                )}
-              </button>
+                {/* Smooth Sliding Pill Indicator */}
+                <span
+                  aria-hidden="true"
+                  className={`theme-pill-slider pointer-events-none absolute top-0.5 left-0.5 h-7 w-8 rounded-md bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm ${
+                    theme === 'light'
+                      ? 'translate-x-0'
+                      : theme === 'system'
+                      ? 'translate-x-8'
+                      : 'translate-x-[64px]'
+                  }`}
+                />
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === 'light'}
+                  onClick={() => onChangeTheme('light')}
+                  title="Light Mode"
+                  aria-label="Light Mode"
+                  className={`relative z-10 w-8 h-7 flex items-center justify-center rounded-md transition-colors duration-200 cursor-pointer ${
+                    theme === 'light'
+                      ? 'text-amber-600'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Sun className={`w-3.5 h-3.5 transition-transform duration-300 ${theme === 'light' ? 'scale-110 rotate-0' : 'scale-95 -rotate-12'}`} />
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === 'system'}
+                  onClick={() => onChangeTheme('system')}
+                  title={`System Default (${resolvedTheme === 'dark' ? 'Dark' : 'Light'})`}
+                  aria-label={`System Default (currently ${resolvedTheme})`}
+                  className={`relative z-10 w-8 h-7 flex items-center justify-center rounded-md transition-colors duration-200 cursor-pointer ${
+                    theme === 'system'
+                      ? 'text-blue-600 dark:text-blue-400'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Monitor className={`w-3.5 h-3.5 transition-transform duration-300 ${theme === 'system' ? 'scale-110' : 'scale-95'}`} />
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={theme === 'dark'}
+                  onClick={() => onChangeTheme('dark')}
+                  title="Dark Mode"
+                  aria-label="Dark Mode"
+                  className={`relative z-10 w-8 h-7 flex items-center justify-center rounded-md transition-colors duration-200 cursor-pointer ${
+                    theme === 'dark'
+                      ? 'text-blue-400'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <Moon className={`w-3.5 h-3.5 transition-transform duration-300 ${theme === 'dark' ? 'scale-110 rotate-0' : 'scale-95 rotate-12'}`} />
+                </button>
+              </div>
             )}
 
             {/* Loco-Pilot Driver Cab Switcher */}
