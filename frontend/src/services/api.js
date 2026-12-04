@@ -91,3 +91,37 @@ export const downloadUrl = (jobId) => {
   const base = getApiBaseUrl()
   return `${base}/api/download/${jobId}`
 }
+
+// ── Independent Module 1: Traffic Sign AI ───────────────────────────────────
+export const getTrafficSignHealth = (timeout = 25000) =>
+  api.get('/traffic-sign/health', { timeout })
+
+export const detectTrafficSignImage = (file, settings = {}, options = {}) => {
+  const fd = new FormData()
+  fd.append('file', file)
+  fd.append('confidence', settings.confidence ?? 0.35)
+  fd.append('show_labels', settings.showLabels ?? true)
+  fd.append('show_conf', settings.showConf ?? true)
+  fd.append('return_image', options.returnImage ?? true)
+  fd.append('fast_mode', options.fastMode ?? false)
+  return api.post('/traffic-sign/detect/image', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+
+// ── Independent Module 2: Traffic Signal AI ─────────────────────────────────
+export const getTrafficSignalHealth = (timeout = 25000) =>
+  api.get('/traffic-signal/health', { timeout })
+
+export const detectTrafficSignalImage = (file, settings = {}, options = {}) => {
+  const fd = new FormData()
+  fd.append('file', file)
+  fd.append('confidence', settings.confidence ?? 0.35)
+  fd.append('show_labels', settings.showLabels ?? true)
+  fd.append('show_conf', settings.showConf ?? true)
+  fd.append('return_image', options.returnImage ?? true)
+  fd.append('fast_mode', options.fastMode ?? false)
+  return api.post('/traffic-signal/detect/image', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}

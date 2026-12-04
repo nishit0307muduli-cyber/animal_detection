@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.routes import detect, jobs
+from app.routes import detect, jobs, traffic_sign, traffic_signal
 from app.services.detection_service import DetectionService
 from app.services.video_service import VideoService
 
@@ -62,8 +62,10 @@ app.add_middleware(
 )
 
 # ── API Routers ───────────────────────────────────────────────────────────────
-app.include_router(detect.router, prefix="/api")
-app.include_router(jobs.router,   prefix="/api")
+app.include_router(detect.router,         prefix="/api")
+app.include_router(jobs.router,           prefix="/api")
+app.include_router(traffic_sign.router,   prefix="/api")
+app.include_router(traffic_signal.router, prefix="/api")
 
 # Serve annotated output videos / images
 app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")

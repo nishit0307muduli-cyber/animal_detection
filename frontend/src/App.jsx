@@ -12,6 +12,8 @@ import AlertSection from './components/AlertSection'
 import HistorySection from './components/HistorySection'
 import LiveCameraSection from './components/LiveCameraSection'
 import LocoPilotSection from './components/LocoPilotSection'
+import TrafficSignSection from './components/TrafficSignSection'
+import TrafficSignalSection from './components/TrafficSignalSection'
 import { ShieldAlert, Zap, Radio, Train, Camera, History, CheckCircle2 } from 'lucide-react'
 
 // Default danger zone — horizontal strip 35–65% of image height
@@ -358,7 +360,7 @@ export default function App() {
             <div>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">FEED CHANNEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : 'Audit Register'}
+                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : activeTab === 'traffic_sign' ? 'Traffic Sign AI' : activeTab === 'traffic_signal' ? 'Traffic Signal AI' : 'Audit Register'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -436,6 +438,38 @@ export default function App() {
             onExitToConsole={() => handleTabChange('image')}
             soundEnabled={soundEnabled}
           />
+        ) : activeTab === 'traffic_sign' ? (
+          /* Independent AI Module 01: Traffic Sign Detection & Recognition */
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => handleTabChange('image')}
+                className="btn-secondary text-xs py-1.5 px-3 font-mono"
+              >
+                ← Return to Animal Surveillance Console
+              </button>
+            </div>
+            <TrafficSignSection
+              backendOnline={backendOnline}
+              soundEnabled={soundEnabled}
+            />
+          </div>
+        ) : activeTab === 'traffic_signal' ? (
+          /* Independent AI Module 02: Traffic Signal Detection & Aspect Recognition */
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => handleTabChange('image')}
+                className="btn-secondary text-xs py-1.5 px-3 font-mono"
+              >
+                ← Return to Animal Surveillance Console
+              </button>
+            </div>
+            <TrafficSignalSection
+              backendOnline={backendOnline}
+              soundEnabled={soundEnabled}
+            />
+          </div>
         ) : (
           /* Standard Multi-Column Workspace Grid */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
