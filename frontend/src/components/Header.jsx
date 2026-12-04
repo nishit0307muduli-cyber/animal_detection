@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import {
   Train, Activity, AlertTriangle, CheckCircle2, Loader2, Wifi, WifiOff,
   Volume2, VolumeX, Shield, Info, Server, Settings, ExternalLink, RefreshCw,
-  Building2, FileText, Sun, Moon, Monitor, Clock, Signpost, CircleDot
+  Building2, FileText, Sun, Moon, Monitor, Clock
 } from 'lucide-react'
 import { getApiBaseUrl, setApiBaseUrl } from '../services/api'
 import GovtPitchModal from './GovtPitchModal'
@@ -182,48 +182,20 @@ export default function Header({
               </div>
             )}
 
-            {/* Loco-Pilot Driver Cab & Independent Traffic AI Module Switchers */}
+            {/* Loco-Pilot Driver Cab Switcher */}
             {onTabChange && (
-              <>
-                <button
-                  onClick={() => onTabChange(activeTab === 'traffic_sign' ? 'image' : 'traffic_sign')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors shadow-sm cursor-pointer ${
-                    activeTab === 'traffic_sign'
-                      ? 'bg-blue-600 text-white border-blue-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                  title="AI Traffic Sign Detection & Recognition"
-                >
-                  <Signpost className={`w-3.5 h-3.5 ${activeTab === 'traffic_sign' ? 'text-white' : 'text-blue-500 dark:text-blue-400'}`} />
-                  <span>Traffic Signs</span>
-                </button>
-
-                <button
-                  onClick={() => onTabChange(activeTab === 'traffic_signal' ? 'image' : 'traffic_signal')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors shadow-sm cursor-pointer ${
-                    activeTab === 'traffic_signal'
-                      ? 'bg-blue-600 text-white border-blue-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                  title="AI Traffic Signal Detection & Aspect Recognition"
-                >
-                  <CircleDot className={`w-3.5 h-3.5 ${activeTab === 'traffic_signal' ? 'text-white' : 'text-emerald-500 dark:text-emerald-400'}`} />
-                  <span>Traffic Signals</span>
-                </button>
-
-                <button
-                  onClick={() => onTabChange(activeTab === 'loco' ? 'image' : 'loco')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors shadow-sm cursor-pointer ${
-                    activeTab === 'loco'
-                      ? 'bg-blue-600 text-white border-blue-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                  title="Switch to Locomotive Driver In-Cab Advisory Console"
-                >
-                  <Train className={`w-3.5 h-3.5 ${activeTab === 'loco' ? 'text-white' : 'text-blue-500 dark:text-blue-400'}`} />
-                  <span>{activeTab === 'loco' ? 'Station Console' : 'Loco-Pilot Cab'}</span>
-                </button>
-              </>
+              <button
+                onClick={() => onTabChange(activeTab === 'loco' ? 'image' : 'loco')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors shadow-sm cursor-pointer ${
+                  activeTab === 'loco'
+                    ? 'bg-blue-600 text-white border-blue-700'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+                title="Switch to Locomotive Driver In-Cab Advisory Console"
+              >
+                <Train className={`w-3.5 h-3.5 ${activeTab === 'loco' ? 'text-white' : 'text-blue-500 dark:text-blue-400'}`} />
+                <span>{activeTab === 'loco' ? 'Station Console' : 'Loco-Pilot Cab'}</span>
+              </button>
             )}
 
             {/* Official Institutional Dossier Modal Trigger */}

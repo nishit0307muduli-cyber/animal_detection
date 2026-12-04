@@ -354,6 +354,99 @@ export default function App() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
+        {/* ── 3-Module AI Navigation Bar (Distinct Module Icons) ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="tablist" aria-label="AI Detection Modules">
+          {[
+            {
+              id: 'animal',
+              targetTab: 'image',
+              isActive: activeTab !== 'traffic_sign' && activeTab !== 'traffic_signal',
+              title: 'Animal Detection Console',
+              subtitle: 'Track Wildlife & Perimeter AI',
+              badge: 'YOLOv8n • 10 Classes',
+              iconBg: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400',
+              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
+              icon: (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <circle cx="9.2" cy="10" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="14.8" cy="10" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none" />
+                  <path d="M9.5 14.2c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2c.4.8-.3 1.6-1.2 1.4-.9-.2-1.7-.2-2.6 0-.9.2-1.6-.6-1.2-1.4z" fill="currentColor" stroke="none" />
+                </svg>
+              ),
+            },
+            {
+              id: 'traffic_sign',
+              targetTab: 'traffic_sign',
+              isActive: activeTab === 'traffic_sign',
+              title: 'Traffic Sign Recognition',
+              subtitle: 'Regulatory, Warning & Rail Signs',
+              badge: 'YOLOv8 • 17 Signs',
+              iconBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400',
+              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
+              icon: (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                  <polygon points="8.5 3 15.5 3 21 8.5 21 15.5 15.5 21 8.5 21 3 15.5 3 8.5" />
+                  <path d="M8.5 12h7" />
+                  <path d="M12 8.5v7" />
+                </svg>
+              ),
+            },
+            {
+              id: 'traffic_signal',
+              targetTab: 'traffic_signal',
+              isActive: activeTab === 'traffic_signal',
+              title: 'Traffic Signal Recognition',
+              subtitle: 'Red / Yellow / Green Aspect AI',
+              badge: 'YOLOv8 + HSV Aspect',
+              iconBg: 'bg-slate-900 dark:bg-slate-950 border-slate-700 text-white',
+              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
+              icon: (
+                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
+                  <rect x="7" y="2" width="10" height="20" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="12" cy="6.8" r="2" fill="#ef4444" />
+                  <circle cx="12" cy="12" r="2" fill="#f59e0b" />
+                  <circle cx="12" cy="17.2" r="2" fill="#22c55e" />
+                </svg>
+              ),
+            },
+          ].map((mod) => (
+            <button
+              key={mod.id}
+              type="button"
+              role="tab"
+              aria-selected={mod.isActive}
+              onClick={() => handleTabChange(mod.targetTab)}
+              className={`enterprise-card p-3.5 flex items-center gap-3.5 text-left transition-all duration-150 cursor-pointer ${
+                mod.isActive
+                  ? mod.activeRing
+                  : 'hover:bg-slate-50/80 dark:hover:bg-slate-900/70'
+              }`}
+            >
+              <div className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 shadow-sm ${mod.iconBg}`}>
+                {mod.icon}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {mod.title}
+                  </span>
+                  {mod.isActive && (
+                    <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0" />
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {mod.subtitle}
+                </p>
+                <span className="inline-block mt-1 text-[10px] font-mono font-medium text-blue-700 dark:text-blue-400">
+                  {mod.badge}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+
         {/* ── Operational Quick Telemetry Strip (Enterprise KPI Tiles) ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="enterprise-card p-3.5 flex items-center justify-between">
@@ -372,7 +465,11 @@ export default function App() {
             <div>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">NEURAL MODEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
-                YOLOv8 Edge Neural Engine
+                {activeTab === 'traffic_sign'
+                  ? 'YOLOv8 Traffic Sign Engine'
+                  : activeTab === 'traffic_signal'
+                  ? 'YOLOv8 + HSV Aspect Engine'
+                  : 'YOLOv8 Edge Neural Engine'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -440,36 +537,16 @@ export default function App() {
           />
         ) : activeTab === 'traffic_sign' ? (
           /* Independent AI Module 01: Traffic Sign Detection & Recognition */
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => handleTabChange('image')}
-                className="btn-secondary text-xs py-1.5 px-3 font-mono"
-              >
-                ← Return to Animal Surveillance Console
-              </button>
-            </div>
-            <TrafficSignSection
-              backendOnline={backendOnline}
-              soundEnabled={soundEnabled}
-            />
-          </div>
+          <TrafficSignSection
+            backendOnline={backendOnline}
+            soundEnabled={soundEnabled}
+          />
         ) : activeTab === 'traffic_signal' ? (
           /* Independent AI Module 02: Traffic Signal Detection & Aspect Recognition */
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => handleTabChange('image')}
-                className="btn-secondary text-xs py-1.5 px-3 font-mono"
-              >
-                ← Return to Animal Surveillance Console
-              </button>
-            </div>
-            <TrafficSignalSection
-              backendOnline={backendOnline}
-              soundEnabled={soundEnabled}
-            />
-          </div>
+          <TrafficSignalSection
+            backendOnline={backendOnline}
+            soundEnabled={soundEnabled}
+          />
         ) : (
           /* Standard Multi-Column Workspace Grid */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
