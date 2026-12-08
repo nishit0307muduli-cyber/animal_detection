@@ -1,26 +1,58 @@
 import axios from 'axios'
 
-// Get configured backend URL from localStorage (RailVision AI), env, or relative path
+const DEFAULT_CLOUD_API_URL = 'https://animal-detection-532v.onrender.com'
+
+const normalizeHostUrl = (raw) => {
+  if (!raw || !raw.trim()) return ''
+  let clean = raw.trim().replace(/\/+$/, '').replace(/\/api$/i, '')
+  if (!/^https?:\/\//i.test(clean)) {
+    const isLocal = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(clean)
+    clean = `${isLocal ? 'http' : 'https'}://${clean}`
+  }
+  return clean
+}
+
+const isVercelFrontendHost = (url) => {
+  if (!url || typeof window === 'undefined') return false
+  try {
+    const parsed = new URL(url)
+    return parsed.hostname.endsWith('.vercel.app') && parsed.hostname === window.location.hostname
+  } catch {
+    return false
+  }
+}
+
+// Get configured backend URL from localStorage (RailVision AI), env, Vercel fallback, or relative path
 export const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
-    const custom = localStorage.getItem('railvision_api_url') || localStorage.getItem('railguard_api_url')
-    if (custom && custom.trim()) {
-      return custom.trim().replace(/\/$/, '')
+    const rawCustom = localStorage.getItem('railvision_api_url') || localStorage.getItem('railguard_api_url')
+    const normalized = normalizeHostUrl(rawCustom)
+    if (normalized && !isVercelFrontendHost(normalized)) {
+      return normalized
+    }
+    // Auto-clear mistakenly saved Vercel frontend URL so default cloud backend takes over
+    if (rawCustom && isVercelFrontendHost(normalized)) {
+      localStorage.removeItem('railvision_api_url')
+      localStorage.removeItem('railguard_api_url')
     }
   }
   if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL.replace(/\/$/, '')
+    return normalizeHostUrl(import.meta.env.VITE_API_URL)
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+    return DEFAULT_CLOUD_API_URL
   }
   return ''
 }
 
 export const setApiBaseUrl = (url) => {
   if (typeof window !== 'undefined') {
-    if (!url || !url.trim()) {
+    const normalized = normalizeHostUrl(url)
+    if (!normalized || isVercelFrontendHost(normalized)) {
       localStorage.removeItem('railvision_api_url')
       localStorage.removeItem('railguard_api_url')
     } else {
-      localStorage.setItem('railvision_api_url', url.trim().replace(/\/$/, ''))
+      localStorage.setItem('railvision_api_url', normalized)
     }
   }
 }
