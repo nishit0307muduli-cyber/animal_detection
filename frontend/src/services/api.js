@@ -57,9 +57,9 @@ export const setApiBaseUrl = (url) => {
   }
 }
 
-// Create Axios client with 45s timeout to handle Render cold-starts gracefully
+// Create Axios client with 120s timeout to handle Render free-tier CPU inference & slow mobile uploads
 const api = axios.create({
-  timeout: 45000,
+  timeout: 120000,
 })
 
 // Dynamically attach baseURL for every request

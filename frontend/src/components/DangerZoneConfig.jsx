@@ -28,6 +28,12 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
   const [drawing, setDrawing] = useState(false)
   const [localPts, setLocalPts] = useState(dangerZone ?? DEFAULT_ZONE)
   const [imgLoaded, setImgLoaded] = useState(false)
+  const [imgError, setImgError] = useState(false)
+
+  useEffect(() => {
+    setImgLoaded(false)
+    setImgError(false)
+  }, [imagePreviewUrl])
 
   // Sync external zone
   useEffect(() => {
@@ -196,13 +202,20 @@ export default function DangerZoneConfig({ imagePreviewUrl, dangerZone, onZoneCh
               </div>
             )}
 
-            <img
-              ref={imageRef}
-              src={imagePreviewUrl}
-              alt="Zone preview"
-              className="w-full object-contain max-h-64"
-              onLoad={() => { setImgLoaded(true); drawCanvas() }}
-            />
+            {!imgError ? (
+              <img
+                ref={imageRef}
+                src={imagePreviewUrl}
+                alt="Zone preview"
+                className="w-full object-contain max-h-64"
+                onLoad={() => { setImgLoaded(true); setImgError(false); drawCanvas() }}
+                onError={() => { setImgLoaded(false); setImgError(true) }}
+              />
+            ) : (
+              <div className="p-6 text-center text-xs text-slate-400 font-mono">
+                Preview unavailable in browser for this camera format — detection uses standard danger corridor.
+              </div>
+            )}
             <canvas
               ref={canvasRef}
               className="absolute inset-0 w-full h-full"

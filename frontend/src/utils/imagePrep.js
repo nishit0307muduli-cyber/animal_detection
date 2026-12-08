@@ -8,7 +8,7 @@ export async function prepareCameraImageForUpload(file) {
   const name = (file.name || '').toLowerCase()
   const type = (file.type || '').toLowerCase()
   const needsConvert =
-    file.size > 3.5 * 1024 * 1024 ||
+    file.size > 400 * 1024 ||
     /\.(heic|heif|avif|tiff?|jfif|bmp)$/i.test(name) ||
     !['image/jpeg', 'image/png', 'image/webp'].includes(type)
 
@@ -41,7 +41,7 @@ export async function prepareCameraImageForUpload(file) {
 
     if (!width || !height) return file
 
-    const maxDim = 1600
+    const maxDim = 1024
     const scale = Math.min(1, maxDim / Math.max(width, height))
     const targetW = Math.max(1, Math.round(width * scale))
     const targetH = Math.max(1, Math.round(height * scale))
@@ -53,7 +53,7 @@ export async function prepareCameraImageForUpload(file) {
     ctx.drawImage(source, 0, 0, targetW, targetH)
     if (typeof source.close === 'function') source.close()
 
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.84))
     if (!blob) return file
 
     const baseName = (file.name || 'camera_photo').replace(/\.[^.]+$/, '')

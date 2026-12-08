@@ -264,6 +264,10 @@ export default function App() {
 
     if (activeTab === 'image') {
       const prepared = await prepareCameraImageForUpload(file)
+      if (prepared !== file) {
+        URL.revokeObjectURL(url)
+        setPreviewUrl(URL.createObjectURL(prepared))
+      }
       await runImageDetection(prepared, settings)
     } else {
       await runVideoDetection(file, settings)
