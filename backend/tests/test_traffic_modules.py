@@ -67,8 +67,10 @@ def test_traffic_sign_health(client):
     body = res.json()
     assert body["status"] == "ok"
     assert body["module"] == "traffic_sign"
-    assert "railway_crossing" in body["supported_signs"]
-    assert "stop" in body["supported_signs"]
+    assert "whistle_board" in body["supported_signs"]
+    assert "speed_limit_sign" in body["supported_signs"]
+    assert "caution_indicator" in body["supported_signs"]
+    assert "stop_board" in body["supported_signs"]
 
 
 def test_traffic_signal_health(client):
@@ -77,7 +79,9 @@ def test_traffic_signal_health(client):
     body = res.json()
     assert body["status"] == "ok"
     assert body["module"] == "traffic_signal"
-    assert set(body["supported_states"]) == {"red", "yellow", "green", "unknown"}
+    assert {"red", "yellow", "double_yellow", "green", "semaphore_stop", "semaphore_proceed"}.issubset(
+        set(body["supported_states"])
+    )
 
 
 def test_traffic_sign_detect_endpoint_success(client):

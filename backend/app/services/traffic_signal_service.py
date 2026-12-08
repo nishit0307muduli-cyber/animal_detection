@@ -1,7 +1,7 @@
 """
-RailVision AI — Independent Traffic Signal Detection & Recognition Service
-Stage 1: Independent YOLOv8 traffic-signal localization (read-only weights).
-Stage 2: Multi-zone HSV/luminance lamp-state recognition (Red / Yellow / Green / Unknown).
+RailVision AI — Independent Railway Signal Detection & Aspect Recognition Service
+Uses dedicated fine-tuned YOLOv8 railway signal weights (colour-light + semaphore)
+paired with calibrated HSV/luminance aspect verification.
 """
 from __future__ import annotations
 
@@ -19,48 +19,66 @@ from app.utils.file_utils import decode_image_bgr
 
 logger = logging.getLogger(__name__)
 
-# COCO class ID 9 = 'traffic light'
-COCO_TRAFFIC_LIGHT_CLASS_ID = 9
-
 SIGNAL_STATE_META: dict[str, dict[str, str]] = {
     "red": {
-        "label": "red_signal",
-        "display_name": "Red Signal — STOP",
-        "action": "Stop immediately before the signal aspect / stop line.",
+        "label": "signal_red",
+        "display_name": "Red Aspect — DANGER / STOP",
+        "action": "Stop train completely before the signal post. Proceed strictly prohibited.",
         "severity": "danger",
     },
     "yellow": {
-        "label": "yellow_signal",
-        "display_name": "Yellow Signal — CAUTION",
-        "action": "Decelerate and prepare to stop safely.",
+        "label": "signal_yellow",
+        "display_name": "Single Yellow Aspect — CAUTION",
+        "action": "Proceed cautiously and prepare to stop at the next stop signal.",
+        "severity": "warning",
+    },
+    "double_yellow": {
+        "label": "signal_double_yellow",
+        "display_name": "Double Yellow Aspect — ATTENTION",
+        "action": "Next signal is at Caution; regulate speed cleanly on approach.",
         "severity": "warning",
     },
     "green": {
-        "label": "green_signal",
-        "display_name": "Green Signal — PROCEED",
-        "action": "Proceed with standard operational vigilance.",
+        "label": "signal_green",
+        "display_name": "Green Aspect — PROCEED / CLEAR",
+        "action": "Block section clear ahead; proceed at authorized sectional speed.",
+        "severity": "clear",
+    },
+    "semaphore_stop": {
+        "label": "semaphore_stop",
+        "display_name": "Semaphore Arm Horizontal — STOP",
+        "action": "Mechanical semaphore Danger aspect; halt immediately before signal.",
+        "severity": "danger",
+    },
+    "semaphore_proceed": {
+        "label": "semaphore_proceed",
+        "display_name": "Semaphore Arm Inclined — PROCEED",
+        "action": "Mechanical semaphore Clear aspect; proceed under sectional rules.",
         "severity": "clear",
     },
     "unknown": {
-        "label": "signal_unlit",
-        "display_name": "Traffic Signal — Unclear / Unlit",
-        "action": "Active lamp unclear; maintain caution.",
+        "label": "signal_unknown",
+        "display_name": "Railway Signal — Aspect Unclear",
+        "action": "Treat unclear/unlit railway signal as Danger; exercise extreme caution.",
         "severity": "warning",
     },
 }
 
 STATE_BGR_COLORS: dict[str, tuple[int, int, int]] = {
-    "red":     (48,  48, 239),
-    "yellow":  (11, 179, 245),
-    "green":   (94, 197,  34),
-    "unknown": (148, 163, 184),
+    "red":               (48,  48, 239),
+    "semaphore_stop":    (48,  48, 239),
+    "yellow":            (11, 179, 245),
+    "double_yellow":     (11, 158, 245),
+    "green":             (94, 197,  34),
+    "semaphore_proceed": (94, 197,  34),
+    "unknown":           (148, 163, 184),
 }
 
 
 def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, float]]:
     """
-    Recognize active traffic signal state ('red', 'yellow', 'green', or 'unknown')
-    from a cropped BGR signal housing image using HSV + luminance + spatial lamp zones.
+    Analyze lit aspect color inside a cropped BGR railway signal housing
+    ('red', 'yellow', 'double_yellow', 'green', or 'unknown').
     """
     if crop_bgr is None or crop_bgr.size == 0:
         return "unknown", 0.0, {"red": 0.0, "yellow": 0.0, "green": 0.0}
@@ -69,69 +87,42 @@ def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, f
     if ch < 8 or cw < 8:
         return "unknown", 0.0, {"red": 0.0, "yellow": 0.0, "green": 0.0}
 
-    # Trim outer 10% bezel margin to reduce sky/housing bleed
-    pad_y = max(1, int(ch * 0.08))
-    pad_x = max(1, int(cw * 0.10))
-    if ch - 2 * pad_y >= 6 and cw - 2 * pad_x >= 6:
-        roi = crop_bgr[pad_y : ch - pad_y, pad_x : cw - pad_x]
-    else:
-        roi = crop_bgr
+    pad_y = max(1, int(ch * 0.06))
+    pad_x = max(1, int(cw * 0.08))
+    roi = crop_bgr[pad_y : ch - pad_y, pad_x : cw - pad_x] if (ch - 2 * pad_y >= 6 and cw - 2 * pad_x >= 6) else crop_bgr
 
     rh, rw = roi.shape[:2]
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
     h_ch, s_ch, v_ch = cv2.split(hsv)
     b_ch, g_ch, r_ch = cv2.split(roi)
 
-    # Luminance weight favors bright glowing bulbs over dark housing
     lum_weight = (v_ch.astype(np.float32) / 255.0) ** 1.5
 
-    # Red mask (wrap-around Hue 0..11 or 165..179, or bright saturated red core)
     red_hsv = ((h_ch <= 11) | (h_ch >= 165)) & (s_ch >= 65) & (v_ch >= 80)
     red_rgb = (r_ch >= 170) & (r_ch.astype(np.int16) - g_ch.astype(np.int16) >= 45) & (
         r_ch.astype(np.int16) - b_ch.astype(np.int16) >= 45
     )
     red_mask = red_hsv | red_rgb
 
-    # Yellow / Amber mask (Hue 12..36)
     yellow_hsv = (h_ch >= 12) & (h_ch <= 36) & (s_ch >= 70) & (v_ch >= 95)
     yellow_rgb = (r_ch >= 180) & (g_ch >= 120) & (b_ch <= 115) & (
         np.abs(r_ch.astype(np.int16) - g_ch.astype(np.int16)) <= 90
     )
     yellow_mask = yellow_hsv | yellow_rgb
 
-    # Green mask (Hue 37..98, covering standard + bluish LED green lamps)
     green_hsv = (h_ch >= 37) & (h_ch <= 98) & (s_ch >= 55) & (v_ch >= 75)
     green_rgb = (g_ch >= 150) & (g_ch.astype(np.int16) - r_ch.astype(np.int16) >= 25) & (
         g_ch.astype(np.int16) >= b_ch.astype(np.int16) - 20
     )
     green_mask = green_hsv | green_rgb
 
-    # Spatial lamp-position priors (Red top/left, Yellow middle, Green bottom/right)
-    w_red = np.ones((rh, rw), dtype=np.float32)
-    w_yellow = np.ones((rh, rw), dtype=np.float32)
-    w_green = np.ones((rh, rw), dtype=np.float32)
-
-    if rh >= rw * 1.15:
-        t1 = int(rh * 0.38)
-        t2 = int(rh * 0.65)
-        w_red[:t1, :] = 1.4
-        w_yellow[int(rh * 0.30) : int(rh * 0.70), :] = 1.4
-        w_green[t2:, :] = 1.4
-    elif rw > rh * 1.15:
-        x1 = int(rw * 0.38)
-        x2 = int(rw * 0.65)
-        w_red[:, :x1] = 1.4
-        w_yellow[:, int(rw * 0.30) : int(rw * 0.70)] = 1.4
-        w_green[:, x2:] = 1.4
-
-    red_score = float(np.sum(red_mask.astype(np.float32) * lum_weight * w_red))
-    yellow_score = float(np.sum(yellow_mask.astype(np.float32) * lum_weight * w_yellow))
-    green_score = float(np.sum(green_mask.astype(np.float32) * lum_weight * w_green))
+    red_score = float(np.sum(red_mask.astype(np.float32) * lum_weight))
+    yellow_score = float(np.sum(yellow_mask.astype(np.float32) * lum_weight))
+    green_score = float(np.sum(green_mask.astype(np.float32) * lum_weight))
 
     scores = {"red": red_score, "yellow": yellow_score, "green": green_score}
     total_score = red_score + yellow_score + green_score
-    area = float(rh * rw)
-    min_activation = max(4.0, area * 0.008)
+    min_activation = max(4.0, float(rh * rw) * 0.008)
 
     best_state = max(scores, key=scores.get)
     best_score = scores[best_state]
@@ -139,13 +130,43 @@ def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, f
     if best_score < min_activation or total_score <= 0.0:
         return "unknown", 0.0, {k: round(v, 2) for k, v in scores.items()}
 
+    if best_state == "yellow" and rh >= 24:
+        row_profile = np.sum(yellow_mask.astype(np.float32), axis=1)
+        active_rows = np.where(row_profile > max(1.0, rw * 0.12))[0]
+        if len(active_rows) >= 4:
+            gaps = np.diff(active_rows)
+            if np.any(gaps >= max(3, int(rh * 0.12))):
+                best_state = "double_yellow"
+
     dominance = best_score / (total_score + 1e-6)
     state_conf = round(float(min(0.99, max(0.50, dominance))), 4)
     return best_state, state_conf, {k: round(v, 2) for k, v in scores.items()}
 
 
+def _map_cls_to_state(cls_name: str, crop_bgr: np.ndarray, det_conf: float) -> tuple[str, float, dict[str, float]]:
+    name = cls_name.strip().lower().replace(" ", "_").replace("-", "_")
+    cv_state, cv_conf, scores = classify_signal_state(crop_bgr)
+
+    if name in ("signal_red", "red"):
+        return "red", max(round(det_conf, 4), cv_conf if cv_state == "red" else 0.0), scores
+    if name in ("signal_double_yellow", "double_yellow"):
+        return "double_yellow", max(round(det_conf, 4), cv_conf if "yellow" in cv_state else 0.0), scores
+    if name in ("signal_yellow", "yellow"):
+        if cv_state == "double_yellow" and cv_conf >= 0.85:
+            return "double_yellow", cv_conf, scores
+        return "yellow", max(round(det_conf, 4), cv_conf if "yellow" in cv_state else 0.0), scores
+    if name in ("signal_green", "green"):
+        return "green", max(round(det_conf, 4), cv_conf if cv_state == "green" else 0.0), scores
+    if name == "semaphore_stop":
+        return "semaphore_stop", round(det_conf, 4), scores
+    if name == "semaphore_proceed":
+        return "semaphore_proceed", round(det_conf, 4), scores
+
+    return cv_state, cv_conf, scores
+
+
 class TrafficSignalService:
-    """Singleton independent Traffic Signal Detection & Recognition service."""
+    """Singleton independent Railway Signal Detection & Aspect Recognition service."""
 
     _instance: "TrafficSignalService | None" = None
     _lock = threading.Lock()
@@ -170,19 +191,19 @@ class TrafficSignalService:
 
     def _resolve_model_path(self) -> str:
         backend_dir = Path(__file__).resolve().parent.parent.parent
-        custom_env = os.getenv("TRAFFIC_SIGNAL_MODEL", "").strip()
+        custom_env = os.getenv("RAILWAY_SIGNAL_MODEL", os.getenv("TRAFFIC_SIGNAL_MODEL", "")).strip()
         candidates = []
         if custom_env:
-            candidates.append(Path(custom_env))
-            candidates.append(backend_dir / custom_env)
+            candidates.extend([Path(custom_env), backend_dir / custom_env])
         candidates.extend([
-            backend_dir / "models" / "traffic_signal_yolov8.pt",
-            backend_dir / "yolov8n.pt",
+            backend_dir / "models" / "railway_signal_yolov8.pt",
         ])
         for p in candidates:
-            if p.is_file():
+            if p.is_file() and p.stat().st_size > 500_000:
                 return str(p)
-        return "yolov8n.pt"
+        raise RuntimeError(
+            "Trained railway signal weights (backend/models/railway_signal_yolov8.pt) not found."
+        )
 
     def ensure_loaded(self) -> None:
         if self.model_loaded and self.model is not None:
@@ -194,23 +215,25 @@ class TrafficSignalService:
                 from ultralytics import YOLO
 
                 final_path = self._resolve_model_path()
-                logger.info(f"Loading TrafficSignalService YOLO model from: {final_path}")
+                logger.info(f"Loading Railway Signal YOLOv8 weights: {final_path}")
                 self.model = YOLO(final_path)
                 dummy = np.zeros((64, 64, 3), dtype=np.uint8)
                 self.model(dummy, verbose=False)
+                names = getattr(self.model, "names", {}) or {}
                 self.model_loaded = True
                 self.model_info = {
                     "path": final_path,
-                    "type": "YOLOv8 + HSV Lamp-State Classifier",
-                    "task": "traffic_signal_detection_recognition",
-                    "states": ["red", "yellow", "green", "unknown"],
+                    "type": "YOLOv8 Railway Signal Detector + Aspect Classifier",
+                    "task": "railway_signal_detection_recognition",
+                    "classes": list(names.values()),
+                    "states": list(SIGNAL_STATE_META.keys()),
                 }
-                logger.info("TrafficSignalService ready.")
+                logger.info("TrafficSignalService (Railway Signals) ready.")
             except Exception as exc:
-                logger.error(f"TrafficSignalService model load failed: {exc}")
+                logger.error(f"Railway Signal model load failed: {exc}")
                 self.model_loaded = False
                 self.model_info = {"error": str(exc)}
-                raise RuntimeError(f"Traffic signal model failed to load: {exc}") from exc
+                raise RuntimeError(f"Railway signal model failed to load: {exc}") from exc
 
     def detect_image(
         self,
@@ -229,15 +252,13 @@ class TrafficSignalService:
         img_bgr = decode_image_bgr(image_bytes)
         h, w = img_bgr.shape[:2]
 
-        effective_max = 480 if fast_mode else max_dim
+        effective_max = 416 if fast_mode else max_dim
         if max(h, w) > effective_max:
             scale = effective_max / max(h, w)
             img_bgr = cv2.resize(img_bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_LINEAR)
             h, w = img_bgr.shape[:2]
 
-        imgsz = 416 if fast_mode else (640 if max(h, w) >= 640 else max(h, w))
-        imgsz = max(32, int(np.ceil(imgsz / 32) * 32))
-
+        imgsz = 416
         try:
             import torch
             with torch.inference_mode():
@@ -251,16 +272,6 @@ class TrafficSignalService:
         for box in results.boxes:
             cls_id = int(box.cls[0])
             cls_name = str(names.get(cls_id, "")).lower()
-
-            # Accept COCO class 9 ('traffic light') or custom signal class names
-            is_signal_cls = (
-                cls_id == COCO_TRAFFIC_LIGHT_CLASS_ID
-                or "light" in cls_name
-                or "signal" in cls_name
-            )
-            if not is_signal_cls:
-                continue
-
             det_conf = float(box.conf[0])
             x1, y1, x2, y2 = (int(v) for v in box.xyxy[0])
             x1, y1 = max(0, x1), max(0, y1)
@@ -269,18 +280,9 @@ class TrafficSignalService:
                 continue
 
             crop = img_bgr[y1:y2, x1:x2]
-            state, state_conf, color_scores = classify_signal_state(crop)
+            state, state_conf, color_scores = _map_cls_to_state(cls_name, crop, det_conf)
+            meta = SIGNAL_STATE_META.get(state, SIGNAL_STATE_META["unknown"])
 
-            # Respect explicit class state if custom model already outputs red/yellow/green
-            if state == "unknown":
-                if "red" in cls_name:
-                    state, state_conf = "red", round(det_conf, 4)
-                elif "yellow" in cls_name or "amber" in cls_name:
-                    state, state_conf = "yellow", round(det_conf, 4)
-                elif "green" in cls_name:
-                    state, state_conf = "green", round(det_conf, 4)
-
-            meta = SIGNAL_STATE_META[state]
             detections.append({
                 "label": meta["label"],
                 "display_name": meta["display_name"],
@@ -301,14 +303,18 @@ class TrafficSignalService:
 
         alert_level, alert_message = self._summarize_alert(detections)
         state_counts = {
-            s: sum(1 for d in detections if d["state"] == s)
-            for s in ("red", "yellow", "green", "unknown")
+            "red": sum(1 for d in detections if d["state"] in ("red", "semaphore_stop")),
+            "yellow": sum(1 for d in detections if d["state"] in ("yellow", "double_yellow")),
+            "double_yellow": sum(1 for d in detections if d["state"] == "double_yellow"),
+            "green": sum(1 for d in detections if d["state"] in ("green", "semaphore_proceed")),
+            "semaphore": sum(1 for d in detections if d["state"].startswith("semaphore_")),
+            "unknown": sum(1 for d in detections if d["state"] == "unknown"),
         }
         elapsed = round(time.perf_counter() - t0, 3)
 
         return {
             "status": "success",
-            "module": "traffic_signal",
+            "module": "railway_signal",
             "filename": filename,
             "detections": detections,
             "count": len(detections),
@@ -336,25 +342,26 @@ class TrafficSignalService:
             cv2.rectangle(img, (x1, y1), (x2, y2), color, 3)
 
             if show_labels:
-                text = f"{state.upper()} SIGNAL"
+                label_short = state.replace("_", " ").upper()
+                text = label_short
                 if show_conf:
                     text += f" {det['confidence']:.0%}"
-                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
+                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
                 ty = max(th + 10, y1)
                 cv2.rectangle(img, (x1, ty - th - 10), (x1 + tw + 10, ty), color, -1)
-                txt_color = (15, 23, 42) if state == "yellow" else (255, 255, 255)
-                cv2.putText(img, text, (x1 + 5, ty - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.55, txt_color, 2)
+                txt_color = (15, 23, 42) if "yellow" in state else (255, 255, 255)
+                cv2.putText(img, text, (x1 + 5, ty - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.52, txt_color, 2)
         return img
 
     @staticmethod
     def _summarize_alert(detections: list[dict]) -> tuple[str, str]:
         if not detections:
-            return "none", "No traffic signals detected in the frame."
+            return "none", "No railway signals detected in the frame."
         states = {d["state"] for d in detections}
-        if "red" in states:
-            return "danger", "STOP ADVISORY: Red traffic signal detected ahead."
-        if "yellow" in states:
-            return "warning", "CAUTION ADVISORY: Yellow/amber traffic signal detected ahead."
-        if "green" in states:
-            return "clear", "PROCEED: Green traffic signal detected — aspect clear."
-        return "warning", "Traffic signal localized; active lamp state unclear."
+        if "red" in states or "semaphore_stop" in states:
+            return "danger", "STOP ASPECT: Red / Danger railway signal detected ahead."
+        if "yellow" in states or "double_yellow" in states:
+            return "warning", "CAUTION / ATTENTION: Yellow aspect railway signal detected ahead."
+        if "green" in states or "semaphore_proceed" in states:
+            return "clear", "PROCEED ASPECT: Green / Clear railway signal detected."
+        return "warning", "Railway signal localized; aspect unclear — proceed with caution."

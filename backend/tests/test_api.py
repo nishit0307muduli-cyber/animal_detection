@@ -195,3 +195,30 @@ def test_results_not_found(client):
 def test_download_not_found(client):
     resp = client.get("/api/download/nonexistent_job_id")
     assert resp.status_code == 404
+
+
+def test_preview_not_found(client):
+    resp = client.get("/api/preview/nonexistent_job_id")
+    assert resp.status_code == 404
+
+
+def test_preview_range_streaming(client, tmp_path):
+    job_id = "test_range_job"
+    sample_mp4 = tmp_path / f"{job_id}_out.mp4"
+    sample_bytes = b"\x00\x00\x00\x18ftypmp42" + b"0123456789" * 10
+    sample_mp4.write_bytes(sample_bytes)
+
+    mock_svc = MagicMock()
+    mock_svc.get_result.return_value = {"job_id": job_id, "filename": "track.mp4"}
+
+    with patch("app.routes.jobs.VideoService", return_value=mock_svc), \
+         patch("app.routes.jobs.OUTPUT_DIR", tmp_path):
+        full_resp = client.get(f"/api/preview/{job_id}")
+        assert full_resp.status_code == 200
+        assert full_resp.headers["accept-ranges"] == "bytes"
+        assert full_resp.content == sample_bytes
+
+        range_resp = client.get(f"/api/preview/{job_id}", headers={"Range": "bytes=0-15"})
+        assert range_resp.status_code == 206
+        assert range_resp.headers["content-range"] == f"bytes 0-15/{len(sample_bytes)}"
+        assert range_resp.content == sample_bytes[:16]

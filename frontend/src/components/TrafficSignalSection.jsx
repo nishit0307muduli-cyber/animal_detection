@@ -8,18 +8,28 @@ import { prepareCameraImageForUpload } from '../utils/imagePrep'
 import { playSound } from '../utils/audioAlert'
 
 const STATE_BADGE_CLASSES = {
-  red:     'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60',
-  yellow:  'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
-  green:   'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
-  unknown: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+  red:               'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60',
+  semaphore_stop:    'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60',
+  yellow:            'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
+  double_yellow:     'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
+  green:             'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+  semaphore_proceed: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+  unknown:           'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700',
 }
 
-function SignalAspectLamp({ activeState }) {
+function RailwayAspectLamp({ activeState }) {
+  // Standard Indian Railways 4-Aspect head top->bottom: Upper Yellow, Green, Lower Yellow, Red
+  const topYellow = activeState === 'double_yellow'
+  const lowerYellow = activeState === 'yellow' || activeState === 'double_yellow'
+  const greenLit = activeState === 'green' || activeState === 'semaphore_proceed'
+  const redLit = activeState === 'red' || activeState === 'semaphore_stop'
+
   return (
-    <div className="flex flex-col items-center gap-1.5 p-2 rounded-lg bg-slate-900 border border-slate-700 flex-shrink-0">
-      <span className={`w-3.5 h-3.5 rounded-full transition-opacity ${activeState === 'red' ? 'bg-red-500 opacity-100' : 'bg-red-950 opacity-50'}`} />
-      <span className={`w-3.5 h-3.5 rounded-full transition-opacity ${activeState === 'yellow' ? 'bg-amber-400 opacity-100' : 'bg-amber-950 opacity-50'}`} />
-      <span className={`w-3.5 h-3.5 rounded-full transition-opacity ${activeState === 'green' ? 'bg-emerald-400 opacity-100' : 'bg-emerald-950 opacity-50'}`} />
+    <div className="flex flex-col items-center gap-1 p-1.5 rounded-lg bg-slate-900 border border-slate-700 flex-shrink-0">
+      <span className={`w-2.5 h-2.5 rounded-full transition-opacity ${topYellow ? 'bg-amber-400 opacity-100' : 'bg-amber-950 opacity-40'}`} />
+      <span className={`w-2.5 h-2.5 rounded-full transition-opacity ${greenLit ? 'bg-emerald-400 opacity-100' : 'bg-emerald-950 opacity-40'}`} />
+      <span className={`w-2.5 h-2.5 rounded-full transition-opacity ${lowerYellow ? 'bg-amber-400 opacity-100' : 'bg-amber-950 opacity-40'}`} />
+      <span className={`w-2.5 h-2.5 rounded-full transition-opacity ${redLit ? 'bg-red-500 opacity-100' : 'bg-red-950 opacity-40'}`} />
     </div>
   )
 }
@@ -104,7 +114,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
         else playSound('clear', true)
       }
     } catch (err) {
-      setError(formatApiError(err, 'Traffic signal detection failed.'))
+      setError(formatApiError(err, 'Railway signal detection failed.'))
     } finally {
       setLoading(false)
     }
@@ -129,21 +139,21 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
       const bw = (b.x2 - b.x1) * sx
       const bh = (b.y2 - b.y1) * sy
       const stroke =
-        d.state === 'red' ? '#ef4444' :
-        d.state === 'yellow' ? '#f59e0b' :
-        d.state === 'green' ? '#22c55e' : '#94a3b8'
+        (d.state === 'red' || d.state === 'semaphore_stop') ? '#ef4444' :
+        (d.state === 'yellow' || d.state === 'double_yellow') ? '#f59e0b' :
+        (d.state === 'green' || d.state === 'semaphore_proceed') ? '#22c55e' : '#94a3b8'
 
       ctx.strokeStyle = stroke
       ctx.lineWidth = 3
       ctx.strokeRect(x, y, bw, bh)
 
-      const txt = `${d.state.toUpperCase()} ${(d.confidence * 100).toFixed(0)}%`
+      const txt = `${d.state.replace('_', ' ').toUpperCase()} ${(d.confidence * 100).toFixed(0)}%`
       ctx.font = 'bold 12px monospace'
       const tw = ctx.measureText(txt).width
       const ty = Math.max(22, y)
       ctx.fillStyle = stroke
       ctx.fillRect(x, ty - 22, tw + 10, 22)
-      ctx.fillStyle = d.state === 'yellow' ? '#0f172a' : '#ffffff'
+      ctx.fillStyle = d.state.includes('yellow') ? '#0f172a' : '#ffffff'
       ctx.fillText(txt, x + 5, ty - 6)
     })
   }, [])
@@ -151,16 +161,16 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
   const processLiveFrame = useCallback(async () => {
     if (isDetectingRef.current || !videoRef.current || !isStreamingRef.current) return
     const video = videoRef.current
-    if (video.readyState < 2) return
+    if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return
 
-    const vw = video.videoWidth || 640
-    const vh = video.videoHeight || 480
+    const vw = video.videoWidth
+    const vh = video.videoHeight
     if (!offscreenCanvasRef.current) {
       offscreenCanvasRef.current = document.createElement('canvas')
     }
     const offscreen = offscreenCanvasRef.current
-    const targetW = 480
-    const targetH = Math.round((vh / vw) * targetW) || 360
+    const targetW = 416
+    const targetH = Math.round((vh / vw) * targetW) || 312
     offscreen.width = targetW
     offscreen.height = targetH
     offscreen.getContext('2d', { alpha: false }).drawImage(video, 0, 0, targetW, targetH)
@@ -170,7 +180,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
     try {
       const blob = await new Promise((res) => offscreen.toBlob(res, 'image/jpeg', 0.7))
       if (!blob || !isStreamingRef.current) return
-      const file = new File([blob], 'traffic_signal_frame.jpg', { type: 'image/jpeg' })
+      const file = new File([blob], 'railway_signal_frame.jpg', { type: 'image/jpeg' })
       const { data } = await detectTrafficSignalImage(
         file,
         { confidence, showLabels, showConf },
@@ -184,7 +194,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
       setLiveAlertMsg(data.alert_message || '')
       drawLiveOverlay(dets, vw, vh, data.image_size || { width: targetW, height: targetH })
     } catch (err) {
-      setError(formatApiError(err, 'Live frame signal error'))
+      setError(formatApiError(err, 'Live railway signal inference error'))
     } finally {
       isDetectingRef.current = false
     }
@@ -224,9 +234,10 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
 
   const dominantState = (() => {
     const dets = mode === 'live' ? liveDetections : (result?.detections ?? [])
-    if (dets.some((d) => d.state === 'red')) return 'red'
+    if (dets.some((d) => d.state === 'red' || d.state === 'semaphore_stop')) return 'red'
+    if (dets.some((d) => d.state === 'double_yellow')) return 'double_yellow'
     if (dets.some((d) => d.state === 'yellow')) return 'yellow'
-    if (dets.some((d) => d.state === 'green')) return 'green'
+    if (dets.some((d) => d.state === 'green' || d.state === 'semaphore_proceed')) return 'green'
     return null
   })()
 
@@ -235,18 +246,18 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
       {/* Module Header */}
       <div className="enterprise-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <SignalAspectLamp activeState={dominantState} />
+          <RailwayAspectLamp activeState={dominantState} />
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
-                Independent AI Module 02
+                Railway Signalling Module 02
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                YOLOv8 Localization + Lamp-State Classifier
+                Custom-Trained YOLOv8 Railway Signal Model (4-Aspect + Semaphore)
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1">
-              AI Traffic Signal Detection & Aspect Recognition
+              AI Railway Signal Detection & Aspect Recognition
             </h2>
           </div>
         </div>
@@ -274,7 +285,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
       {!backendOnline && (
         <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          <span>Backend server is connecting or offline. Start the FastAPI server to run Traffic Signal AI inference.</span>
+          <span>Backend server is connecting or offline. Start the FastAPI server to run Railway Signal AI inference.</span>
         </div>
       )}
 
@@ -292,7 +303,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
             <div className="enterprise-card p-5 space-y-4">
               <p className="section-title">
                 <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Upload Traffic Signal Image</span>
+                <span>Upload Railway Signal Mast / Gantry Image</span>
               </p>
 
               <div
@@ -302,7 +313,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 onDrop={(e) => {
                   e.preventDefault()
                   setDragging(false)
-                  handleAnalyzeFile(e.dataTransfer.files[0])
+                  handleAnalyzeFile(e.dataTransfer.files?.[0])
                 }}
                 className={`drop-zone p-8 text-center ${dragging ? 'active' : ''}`}
               >
@@ -321,10 +332,10 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {loading ? 'Analyzing Signal Aspect…' : 'Drop traffic signal image or browse'}
+                    {loading ? 'Analyzing Railway Signal Aspect…' : 'Drop railway signal image or browse'}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Localizes signal heads and classifies Red (Stop), Yellow (Caution), or Green (Proceed)
+                    Detects Red, Single Yellow, Double Yellow (4-aspect), Green & Semaphore Stop/Proceed
                   </p>
                 </div>
               </div>
@@ -333,16 +344,16 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
             <div className="enterprise-card p-5 space-y-4">
               <p className="section-title">
                 <Camera className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Real-Time Signal Camera</span>
+                <span>Real-Time Railway Signal Camera</span>
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Point your camera at a traffic light to detect signal housings and active lamp states live.
+                Point your camera at a railway colour-light or semaphore signal to classify its live aspect and cab advisory.
               </p>
               <div className="flex gap-2">
                 {!isStreaming ? (
                   <button type="button" onClick={startCamera} className="btn-primary text-xs w-full">
                     <Play className="w-3.5 h-3.5" />
-                    <span>Start Traffic Signal Camera</span>
+                    <span>Start Railway Signal Camera</span>
                   </button>
                 ) : (
                   <button type="button" onClick={stopCamera} className="btn-danger text-xs w-full">
@@ -392,7 +403,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
           {mode === 'live' ? (
             <div className="enterprise-card p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="section-title">Live Traffic Signal Viewport</span>
+                <span className="section-title">Live Railway Signal Viewport</span>
                 {isStreaming && (
                   <span className="badge bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                     {liveLatency} ms
@@ -414,7 +425,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 {!isStreaming && (
                   <div className="text-center p-6 text-slate-400 space-y-2">
                     <CameraOff className="w-7 h-7 mx-auto opacity-70" />
-                    <p className="text-xs">Click "Start Traffic Signal Camera" to inspect live signals.</p>
+                    <p className="text-xs">Click "Start Railway Signal Camera" to inspect live railway signals.</p>
                   </div>
                 )}
               </div>
@@ -437,7 +448,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                     <div key={i} className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-between text-xs">
                       <span className="font-semibold text-slate-900 dark:text-white">{d.display_name}</span>
                       <span className={`badge border ${STATE_BADGE_CLASSES[d.state] || STATE_BADGE_CLASSES.unknown}`}>
-                        {d.state.toUpperCase()} • {(d.confidence * 100).toFixed(0)}%
+                        {d.state.replace('_', ' ').toUpperCase()} • {(d.confidence * 100).toFixed(0)}%
                       </span>
                     </div>
                   ))}
@@ -446,7 +457,6 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
             </div>
           ) : result ? (
             <div className="enterprise-card p-5 space-y-4">
-              {/* Banner */}
               <div className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
                 result.alert_level === 'danger'
                   ? STATE_BADGE_CLASSES.red
@@ -466,16 +476,17 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 </span>
               </div>
 
-              {/* Aspect Summary Strip */}
-              <div className="grid grid-cols-4 gap-2 text-center font-mono">
+              {/* Railway Aspect Summary Strip */}
+              <div className="grid grid-cols-5 gap-2 text-center font-mono">
                 {[
-                  { key: 'red', label: 'RED', cls: 'text-red-600 dark:text-red-400' },
+                  { key: 'red', label: 'RED/STOP', cls: 'text-red-600 dark:text-red-400' },
                   { key: 'yellow', label: 'YELLOW', cls: 'text-amber-600 dark:text-amber-400' },
-                  { key: 'green', label: 'GREEN', cls: 'text-emerald-600 dark:text-emerald-400' },
-                  { key: 'unknown', label: 'UNLIT', cls: 'text-slate-500 dark:text-slate-400' },
+                  { key: 'double_yellow', label: '2x YELLOW', cls: 'text-amber-500 dark:text-amber-300' },
+                  { key: 'green', label: 'GREEN/CLR', cls: 'text-emerald-600 dark:text-emerald-400' },
+                  { key: 'semaphore', label: 'SEMAPHORE', cls: 'text-blue-600 dark:text-blue-400' },
                 ].map((s) => (
-                  <div key={s.key} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{s.label}</span>
+                  <div key={s.key} className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">{s.label}</span>
                     <span className={`text-base font-bold ${s.cls}`}>
                       {result.state_summary?.[s.key] ?? 0}
                     </span>
@@ -483,23 +494,21 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 ))}
               </div>
 
-              {/* Annotated Output */}
               {result.annotated_image && (
                 <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
                   <img
                     src={`data:image/jpeg;base64,${result.annotated_image}`}
-                    alt="Annotated traffic signal detection"
+                    alt="Annotated railway signal detection"
                     className="w-full max-h-[420px] object-contain mx-auto"
                   />
                 </div>
               )}
 
-              {/* Detected Signals Detail */}
               <div className="space-y-2">
-                <p className="section-title">Detected Signal Aspects ({result.count})</p>
+                <p className="section-title">Detected Railway Signal Aspects ({result.count})</p>
                 {result.count === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    No traffic signals detected above {Math.round(confidence * 100)}% confidence.
+                    No railway signals detected above {Math.round(confidence * 100)}% confidence.
                   </p>
                 ) : (
                   result.detections.map((d, i) => (
@@ -508,12 +517,12 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                       className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-3">
-                        <SignalAspectLamp activeState={d.state} />
+                        <RailwayAspectLamp activeState={d.state} />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-slate-900 dark:text-white">{d.display_name}</span>
                             <span className={`badge border ${STATE_BADGE_CLASSES[d.state] || STATE_BADGE_CLASSES.unknown}`}>
-                              {d.state.toUpperCase()}
+                              {d.state.replace('_', ' ').toUpperCase()}
                             </span>
                           </div>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{d.action}</p>
@@ -522,7 +531,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                       <div className="text-right font-mono text-xs">
                         <div className="font-bold text-blue-600 dark:text-blue-400">Box {(d.confidence * 100).toFixed(1)}%</div>
                         {d.state_confidence > 0 && (
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">State {(d.state_confidence * 100).toFixed(0)}%</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">Aspect {(d.state_confidence * 100).toFixed(0)}%</div>
                         )}
                       </div>
                     </div>
@@ -536,10 +545,10 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 <CircleDot className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Traffic Signal AI Ready
+                Railway Signal AI Ready
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Upload an intersection or corridor image, or switch to Live Camera, to detect traffic signals and classify Red, Yellow, and Green states.
+                Upload a railway colour-light (Red, Yellow, Double Yellow, Green) or Semaphore signal image, or switch to Live Camera, to recognize track signal aspects.
               </p>
             </div>
           )}

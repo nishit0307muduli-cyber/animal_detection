@@ -378,9 +378,12 @@ function ImageResults({ result, previewUrl }) {
 /* ── Video Results ─────────────────────────────────────────── */
 function VideoResults({ result, jobId }) {
   const [expanded, setExpanded] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const frames = result.frame_detections ?? []
   const alertFrames = result.alert_frames ?? 0
   const totalFrames = result.total_frames ?? 0
+  const previewSrc = result.output_video_url ? resolveApiAssetUrl(result.output_video_url) : ''
 
   const timelineData = frames.map((f) => ({
     time: `${f.timestamp_sec.toFixed(1)}s`,
@@ -419,22 +422,56 @@ function VideoResults({ result, jobId }) {
         </div>
       )}
 
-      {/* Video Preview Player */}
-      {result.output_video_url && (
-        <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 relative">
-          <video
-            src={resolveApiAssetUrl(result.output_video_url)}
-            controls
-            playsInline
-            className="w-full max-h-96 object-contain bg-black"
-            preload="metadata"
-          />
+      {/* Video Preview Player (Inline Before Download) */}
+      {previewSrc && (
+        <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-900 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <Film className="w-4 h-4 text-blue-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Detected Video Preview
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                H.264 Stream
+              </span>
+            </div>
+            <span className="text-[11px] font-mono text-slate-400">
+              {videoError ? 'Preview decode unavailable' : videoReady ? 'Ready — play before downloading' : 'Loading preview…'}
+            </span>
+          </div>
+
+          <div className="relative bg-black">
+            <video
+              key={previewSrc}
+              src={previewSrc}
+              controls
+              playsInline
+              preload="auto"
+              onLoadedData={() => { setVideoReady(true); setVideoError(false) }}
+              onError={() => setVideoError(true)}
+              className="w-full max-h-[420px] object-contain bg-black"
+            />
+          </div>
+
+          {videoError && (
+            <div className="px-3.5 py-2.5 bg-amber-950/60 border-t border-amber-800/60 text-xs text-amber-200 flex items-center justify-between gap-3">
+              <span>Your browser could not decode the inline stream. Use Download Verified Video (.mp4) below to view locally.</span>
+              <a
+                href={previewSrc}
+                target="_blank"
+                rel="noreferrer"
+                className="underline font-mono shrink-0 text-amber-100"
+              >
+                Open stream
+              </a>
+            </div>
+          )}
         </div>
       )}
 
       {/* Video Actions */}
       {result.output_video_url && (
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <a
             href={downloadUrl(jobId)}
             download

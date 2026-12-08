@@ -15,13 +15,23 @@ const CATEGORY_STYLES = {
   General:       'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
 }
 
+const SUPPORTED_RAIL_SIGNS = [
+  'Whistle Board (W / W/L)',
+  'Speed Restriction Board',
+  'Caution Indicator (TSR)',
+  'Stop Dead / Engineering Stop',
+  'Termination (T/P · T/G · T)',
+  'Level Crossing / Crossbuck',
+  'Sigma Sighting Board',
+  'OHE 25kV Traction Caution',
+]
+
 export default function TrafficSignSection({ backendOnline, soundEnabled = true }) {
   const [mode, setMode] = useState('image') // 'image' | 'live'
   const [confidence, setConfidence] = useState(0.35)
   const [showLabels, setShowLabels] = useState(true)
   const [showConf, setShowConf] = useState(true)
 
-  // Image upload state
   const [dragging, setDragging] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -29,7 +39,6 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
   const [result, setResult] = useState(null)
   const fileInputRef = useRef(null)
 
-  // Live camera state
   const videoRef = useRef(null)
   const overlayCanvasRef = useRef(null)
   const offscreenCanvasRef = useRef(null)
@@ -93,7 +102,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
         playSound(data.alert_level === 'danger' ? 'danger' : 'warning', true)
       }
     } catch (err) {
-      setError(formatApiError(err, 'Traffic sign detection failed.'))
+      setError(formatApiError(err, 'Railway sign detection failed.'))
     } finally {
       setLoading(false)
     }
@@ -137,16 +146,16 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
   const processLiveFrame = useCallback(async () => {
     if (isDetectingRef.current || !videoRef.current || !isStreamingRef.current) return
     const video = videoRef.current
-    if (video.readyState < 2) return
+    if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return
 
-    const vw = video.videoWidth || 640
-    const vh = video.videoHeight || 480
+    const vw = video.videoWidth
+    const vh = video.videoHeight
     if (!offscreenCanvasRef.current) {
       offscreenCanvasRef.current = document.createElement('canvas')
     }
     const offscreen = offscreenCanvasRef.current
-    const targetW = 480
-    const targetH = Math.round((vh / vw) * targetW) || 360
+    const targetW = 416
+    const targetH = Math.round((vh / vw) * targetW) || 312
     offscreen.width = targetW
     offscreen.height = targetH
     offscreen.getContext('2d', { alpha: false }).drawImage(video, 0, 0, targetW, targetH)
@@ -156,7 +165,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
     try {
       const blob = await new Promise((res) => offscreen.toBlob(res, 'image/jpeg', 0.7))
       if (!blob || !isStreamingRef.current) return
-      const file = new File([blob], 'traffic_sign_frame.jpg', { type: 'image/jpeg' })
+      const file = new File([blob], 'railway_sign_frame.jpg', { type: 'image/jpeg' })
       const { data } = await detectTrafficSignImage(
         file,
         { confidence, showLabels, showConf },
@@ -169,7 +178,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
       setLiveAlertMsg(data.alert_message || '')
       drawLiveOverlay(dets, vw, vh, data.image_size || { width: targetW, height: targetH })
     } catch (err) {
-      setError(formatApiError(err, 'Live frame detection error'))
+      setError(formatApiError(err, 'Live railway sign inference error'))
     } finally {
       isDetectingRef.current = false
     }
@@ -212,20 +221,20 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
       {/* Module Header */}
       <div className="enterprise-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-amber-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
             <Signpost className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
-                Independent AI Module 01
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                Railway Trackside Module 01
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                YOLOv8 Traffic Sign Weights (17 Sign Classes)
+                Custom-Trained YOLOv8 Railway Sign Model (8 Classes)
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1">
-              AI Traffic Sign Detection & Recognition
+              AI Railway Trackside Sign Detection & Recognition
             </h2>
           </div>
         </div>
@@ -253,7 +262,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
       {!backendOnline && (
         <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          <span>Backend server is connecting or offline. Start the FastAPI server (or verify endpoint in header) to run Traffic Sign AI inference.</span>
+          <span>Backend server is connecting or offline. Start the FastAPI server (or verify endpoint in header) to run Railway Sign AI inference.</span>
         </div>
       )}
 
@@ -265,13 +274,13 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Input & Settings */}
+        {/* Left Column */}
         <div className="lg:col-span-5 space-y-5">
           {mode === 'image' ? (
             <div className="enterprise-card p-5 space-y-4">
               <p className="section-title">
-                <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Upload Road / Corridor Image</span>
+                <Upload className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Upload Railway Corridor / Sign Board</span>
               </p>
 
               <div
@@ -281,7 +290,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
                 onDrop={(e) => {
                   e.preventDefault()
                   setDragging(false)
-                  handleAnalyzeFile(e.dataTransfer.files[0])
+                  handleAnalyzeFile(e.dataTransfer.files?.[0])
                 }}
                 className={`drop-zone p-8 text-center ${dragging ? 'active' : ''}`}
               >
@@ -295,15 +304,15 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
                     e.target.value = ''
                   }}
                 />
-                <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm">
                   {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {loading ? 'Running Traffic Sign AI…' : 'Drop traffic sign image or browse'}
+                    {loading ? 'Running Railway Sign AI…' : 'Drop railway sign image or browse'}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Detects Stop, Railway Crossing, No Entry, Pedestrian Crossing, Turn Bans, Parking & Warning signs
+                    Trained on Indian Railways & standard rail trackside boards
                   </p>
                 </div>
               </div>
@@ -311,17 +320,17 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
           ) : (
             <div className="enterprise-card p-5 space-y-4">
               <p className="section-title">
-                <Camera className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Real-Time Camera Feed</span>
+                <Camera className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Real-Time Railway Sign Camera</span>
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Stream your webcam or mobile camera to detect and recognize traffic signs in real time.
+                Stream your webcam or mobile camera to detect railway boards (W/L, Speed Limits, Stop, TSR Caution, Termination, Level Crossing) in real time.
               </p>
               <div className="flex gap-2">
                 {!isStreaming ? (
                   <button type="button" onClick={startCamera} className="btn-primary text-xs w-full">
                     <Play className="w-3.5 h-3.5" />
-                    <span>Start Traffic Sign Camera</span>
+                    <span>Start Railway Sign Camera</span>
                   </button>
                 ) : (
                   <button type="button" onClick={stopCamera} className="btn-danger text-xs w-full">
@@ -333,7 +342,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
             </div>
           )}
 
-          {/* Threshold & Display Controls */}
+          {/* Threshold & Supported Signs */}
           <div className="enterprise-card p-5 space-y-4">
             <p className="section-title">
               <Sliders className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -363,15 +372,27 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
                 <span>Show Confidence</span>
               </label>
             </div>
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase mb-2">
+                Trained Railway Sign Classes
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {SUPPORTED_RAIL_SIGNS.map((s) => (
+                  <span key={s} className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Visual Results & Advisories */}
+        {/* Right Column */}
         <div className="lg:col-span-7 space-y-5">
           {mode === 'live' ? (
             <div className="enterprise-card p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="section-title">Live Traffic Sign Viewport</span>
+                <span className="section-title">Live Railway Sign Viewport</span>
                 {isStreaming && (
                   <span className="badge bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                     {liveLatency} ms
@@ -393,7 +414,7 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
                 {!isStreaming && (
                   <div className="text-center p-6 text-slate-400 space-y-2">
                     <CameraOff className="w-7 h-7 mx-auto opacity-70" />
-                    <p className="text-xs">Click "Start Traffic Sign Camera" to scan live signs.</p>
+                    <p className="text-xs">Click "Start Railway Sign Camera" to scan live trackside boards.</p>
                   </div>
                 )}
               </div>
@@ -418,7 +439,6 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
             </div>
           ) : result ? (
             <div className="enterprise-card p-5 space-y-4">
-              {/* Alert Summary */}
               <div className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
                 result.count === 0
                   ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300'
@@ -436,25 +456,23 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
                 </span>
               </div>
 
-              {/* Annotated Image */}
               {result.annotated_image && (
                 <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950">
                   <img
                     src={`data:image/jpeg;base64,${result.annotated_image}`}
-                    alt="Annotated traffic sign detection"
+                    alt="Annotated railway sign detection"
                     className="w-full max-h-[420px] object-contain mx-auto"
                   />
                 </div>
               )}
 
-              {/* Recognized Signs Table */}
               <div className="space-y-2">
                 <p className="section-title">
-                  Recognized Traffic Signs ({result.count})
+                  Recognized Railway Signs ({result.count})
                 </p>
                 {result.count === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    No traffic signs exceeded the {Math.round(confidence * 100)}% confidence threshold. Try lowering confidence or uploading a clearer frame.
+                    No railway signs exceeded the {Math.round(confidence * 100)}% confidence threshold. Try lowering confidence or uploading a railway trackside sign (W/L, Speed Limit, TSR Caution, Termination, Stop, Sigma, Level Crossing, OHE).
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -483,14 +501,14 @@ export default function TrafficSignSection({ backendOnline, soundEnabled = true 
             </div>
           ) : (
             <div className="enterprise-card p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400 mx-auto">
+              <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-900/60 flex items-center justify-center text-amber-600 dark:text-amber-400 mx-auto">
                 <Signpost className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Traffic Sign AI Ready
+                Railway Trackside Sign AI Ready
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Upload a road or railway-crossing approach image, or switch to Live Camera, to detect and recognize regulatory, warning, mandatory, and informational traffic signs.
+                Upload a railway corridor image or trackside board (Whistle W/L, Speed Limit, TSR Caution, Stop Board, Termination T/P·T/G, Level Crossing, Sigma, or 25kV OHE), or switch to Live Camera.
               </p>
             </div>
           )}

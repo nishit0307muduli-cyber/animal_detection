@@ -23,12 +23,18 @@ ENV/
 htmlcov/
 *.log
 
-# Model weights (large binaries — download separately)
+# Model weights (large binaries — download separately, except compact trained railway models)
 *.pt
+!backend/models/railway_sign_yolov8.pt
+!backend/models/railway_signal_yolov8.pt
 *.pth
 *.onnx
 *.engine
 *.weights
+
+# Temporary training datasets, local demo images & runs
+backend/training_data/
+demo_test_images/
 
 # Uploaded and processed media (temp files)
 backend/uploads/

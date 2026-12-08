@@ -4,6 +4,8 @@ Background-thread job queue for processing videos frame-by-frame.
 """
 from __future__ import annotations
 import logging
+import shutil
+import subprocess
 import threading
 import time
 import uuid
@@ -25,6 +27,114 @@ _ALERT_MSG = {
     "warning": "Animal detected outside the configured danger zone.",
     "none":    "No supported animals detected.",
 }
+
+
+class _FFmpegPipeWriter:
+    """Streams raw BGR frames to FFmpeg for browser-playable H.264 MP4 output."""
+
+    def __init__(self, ffmpeg_exe: str, output_path: Path, fps: float, width: int, height: int):
+        cmd = [
+            ffmpeg_exe,
+            "-y",
+            "-nostats",
+            "-loglevel", "error",
+            "-f", "rawvideo",
+            "-vcodec", "rawvideo",
+            "-pix_fmt", "bgr24",
+            "-s", f"{width}x{height}",
+            "-r", f"{fps:.3f}",
+            "-i", "-",
+            "-an",
+            "-vcodec", "libx264",
+            "-preset", "fast",
+            "-crf", "23",
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            str(output_path),
+        ]
+        self._proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        self._stderr_chunks: list[bytes] = []
+        self._stderr_thread = threading.Thread(target=self._drain_stderr, daemon=True)
+        self._stderr_thread.start()
+        self._closed = False
+
+    def _drain_stderr(self) -> None:
+        if self._proc.stderr is None:
+            return
+        try:
+            while True:
+                chunk = self._proc.stderr.read(4096)
+                if not chunk:
+                    break
+                if len(self._stderr_chunks) < 16:
+                    self._stderr_chunks.append(chunk)
+        except Exception:
+            pass
+
+    def isOpened(self) -> bool:
+        return not self._closed and self._proc.poll() is None and self._proc.stdin is not None
+
+    def write(self, frame) -> None:
+        if not self.isOpened():
+            raise RuntimeError("FFmpeg H.264 encoder pipe closed unexpectedly.")
+        try:
+            self._proc.stdin.write(frame.tobytes())
+        except BrokenPipeError as exc:
+            err_msg = b"".join(self._stderr_chunks).decode("utf-8", "replace").strip()
+            raise RuntimeError(f"FFmpeg encoder failed: {err_msg or exc}") from exc
+
+    def release(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            if self._proc.stdin:
+                self._proc.stdin.close()
+        except Exception:
+            pass
+        try:
+            rc = self._proc.wait(timeout=60)
+            self._stderr_thread.join(timeout=2)
+            if rc != 0:
+                err_msg = b"".join(self._stderr_chunks).decode("utf-8", "replace").strip()
+                logger.warning(f"FFmpeg exited with code {rc}: {err_msg}")
+        except Exception as exc:
+            logger.warning(f"FFmpeg cleanup issue: {exc}")
+            self._proc.kill()
+
+
+def _resolve_ffmpeg_exe() -> str | None:
+    try:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if exe and Path(exe).exists():
+            return exe
+    except Exception:
+        pass
+    return shutil.which("ffmpeg")
+
+
+def _open_video_writer(output_path: Path, fps: float, width: int, height: int):
+    """Prefer H.264 (yuv420p + faststart) via FFmpeg so every browser can preview inline."""
+    ffmpeg_exe = _resolve_ffmpeg_exe()
+    if ffmpeg_exe:
+        try:
+            writer = _FFmpegPipeWriter(ffmpeg_exe, output_path, fps, width, height)
+            if writer.isOpened():
+                return writer
+        except Exception as exc:
+            logger.warning(f"FFmpeg pipe init failed, falling back to OpenCV VideoWriter: {exc}")
+
+    for codec in ("avc1", "mp4v"):
+        writer = cv2.VideoWriter(str(output_path), cv2.VideoWriter_fourcc(*codec), fps, (width, height))
+        if writer.isOpened():
+            return writer
+    raise RuntimeError("Could not initialize output video encoder.")
 
 
 class VideoJob:
@@ -155,14 +265,8 @@ class VideoService:
             job.total_frames = total_frames
             job.message      = f"Processing {total_frames} frames…"
 
-            # Use H.264 (avc1) for high-definition browser playback, fallback to mp4v
-            fourcc = cv2.VideoWriter_fourcc(*"avc1")
-            writer = cv2.VideoWriter(str(output_path), fourcc, fps, (width, height))
-            if not writer.isOpened():
-                fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-                writer = cv2.VideoWriter(str(output_path), fourcc, fps, (width, height))
-            if not writer.isOpened():
-                raise RuntimeError("Could not initialize output video encoder.")
+            # Encode browser-playable H.264 (yuv420p + faststart) with OpenCV fallback
+            writer = _open_video_writer(output_path, fps, width, height)
 
             frame_detections = []
             alert_frames     = 0
@@ -219,7 +323,7 @@ class VideoService:
                 "alert_level":      max_alert,
                 "alert_message":    _ALERT_MSG.get(max_alert, ""),
                 "frame_detections": frame_detections,
-                "output_video_url": f"/outputs/{output_path.name}",
+                "output_video_url": f"/api/preview/{job.job_id}",
                 "processing_time":  elapsed,
             }
             job.status   = "completed"

@@ -1,6 +1,6 @@
 """
-RailVision AI — Independent Traffic Sign Detection & Recognition Service
-Uses dedicated fine-tuned YOLOv8 traffic-sign weights stored separately from Animal Detection.
+RailVision AI — Independent Railway Sign Detection & Recognition Service
+Uses dedicated fine-tuned YOLOv8 railway trackside sign weights (separate from Animal Detection).
 """
 from __future__ import annotations
 
@@ -18,115 +18,54 @@ from app.utils.file_utils import decode_image_bgr
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_TRAFFIC_SIGN_URL = (
-    "https://huggingface.co/yahyagul/traffic-sign-yolov8/resolve/main/best_roboflow.pt"
-)
-
-# Traffic-signal-only labels excluded so Traffic Sign module stays strictly focused on signs
-SIGNAL_ONLY_LABELS = {"red_light", "green_light", "yellow_light", "traffic_light"}
-
 SIGN_METADATA: dict[str, dict[str, str]] = {
-    "stop": {
-        "display_name": "STOP Sign",
+    "whistle_board": {
+        "display_name": "Whistle Board (W / W/L)",
+        "category": "Mandatory",
+        "severity": "warning",
+        "advisory": "Sound locomotive horn/whistle approaching level crossing or blind curve.",
+    },
+    "speed_limit_sign": {
+        "display_name": "Speed Restriction Board",
         "category": "Regulatory",
         "severity": "danger",
-        "advisory": "Mandatory complete stop before intersection or crossing line.",
+        "advisory": "Enforce posted speed limit (km/h) through restricted track section.",
     },
-    "do_not_enter": {
-        "display_name": "Do Not Enter",
+    "caution_indicator": {
+        "display_name": "Caution Indicator (TSR)",
+        "category": "Warning",
+        "severity": "warning",
+        "advisory": "Temporary Speed Restriction / engineering work ahead — prepare to decelerate.",
+    },
+    "stop_board": {
+        "display_name": "Stop Dead / Engineering Stop Board",
         "category": "Regulatory",
         "severity": "danger",
-        "advisory": "Entry prohibited in this direction.",
+        "advisory": "Mandatory full stop before Stop Board; do not proceed without authority.",
     },
-    "do_not_stop": {
-        "display_name": "No Stopping",
-        "category": "Regulatory",
-        "severity": "warning",
-        "advisory": "Stopping or standing is prohibited along this corridor.",
-    },
-    "do_not_turn_l": {
-        "display_name": "No Left Turn",
-        "category": "Regulatory",
-        "severity": "warning",
-        "advisory": "Left turn maneuver prohibited ahead.",
-    },
-    "do_not_turn_r": {
-        "display_name": "No Right Turn",
-        "category": "Regulatory",
-        "severity": "warning",
-        "advisory": "Right turn maneuver prohibited ahead.",
-    },
-    "do_not_u_turn": {
-        "display_name": "No U-Turn",
-        "category": "Regulatory",
-        "severity": "warning",
-        "advisory": "U-turn prohibited ahead.",
-    },
-    "no_parking": {
-        "display_name": "No Parking",
-        "category": "Regulatory",
+    "termination_board": {
+        "display_name": "Termination Indicator (T/P · T/G · T)",
+        "category": "Mandatory",
         "severity": "info",
-        "advisory": "Parking restricted in marked zone.",
+        "advisory": "Speed restriction zone terminated — resume authorized sectional line speed.",
     },
-    "railway_crossing": {
-        "display_name": "Railway Crossing Ahead",
+    "level_crossing_sign": {
+        "display_name": "Level Crossing Warning / Crossbuck",
         "category": "Warning",
         "severity": "danger",
-        "advisory": "Level railway crossing ahead — reduce speed and check track clearance.",
+        "advisory": "Level crossing ahead — sound horn and monitor track intrusion.",
     },
-    "warning": {
-        "display_name": "Hazard / Caution Warning",
+    "sigma_board": {
+        "display_name": "Signal Sighting (Sigma) Board",
         "category": "Warning",
         "severity": "warning",
-        "advisory": "Road hazard warning ahead — proceed with heightened caution.",
+        "advisory": "Approaching Stop Signal ahead — maintain heightened forward vigilance.",
     },
-    "ped_crossing": {
-        "display_name": "Pedestrian Crossing",
-        "category": "Warning",
+    "ohe_caution_sign": {
+        "display_name": "OHE / 25kV Traction Caution",
+        "category": "Regulatory",
         "severity": "warning",
-        "advisory": "Pedestrian crossing zone ahead — yield as required.",
-    },
-    "ped_zebra_cross": {
-        "display_name": "Zebra Crossing",
-        "category": "Warning",
-        "severity": "warning",
-        "advisory": "Marked zebra crossing — watch for pedestrians.",
-    },
-    "t_intersection_l": {
-        "display_name": "T-Intersection (Left)",
-        "category": "Warning",
-        "severity": "warning",
-        "advisory": "T-junction merging from left ahead.",
-    },
-    "enter_left_lane": {
-        "display_name": "Keep / Enter Left Lane",
-        "category": "Mandatory",
-        "severity": "info",
-        "advisory": "Follow left lane alignment.",
-    },
-    "left_right_lane": {
-        "display_name": "Lane Split (Left / Right)",
-        "category": "Mandatory",
-        "severity": "info",
-        "advisory": "Dual-direction lane split ahead.",
-    },
-    "u_turn": {
-        "display_name": "U-Turn Permitted",
-        "category": "Mandatory",
-        "severity": "info",
-        "advisory": "Designated U-turn point ahead.",
-    },
-    "bus_stop": {
-        "display_name": "Bus Stop Zone",
-        "category": "Informational",
-        "severity": "info",
-        "advisory": "Transit stop ahead — anticipate stopping vehicles.",
-    },
-    "parking": {
-        "display_name": "Parking Zone",
-        "category": "Informational",
-        "severity": "info",
-        "advisory": "Designated parking area.",
+        "advisory": "Overhead Electric (25 kV) / Neutral Section — follow DJ/pantograph protocol.",
     },
 }
 
@@ -145,14 +84,14 @@ def _describe_sign(raw_label: str) -> dict[str, str]:
     pretty = key.replace("_", " ").title()
     return {
         "display_name": pretty,
-        "category": "General",
+        "category": "Warning",
         "severity": "info",
-        "advisory": f"Traffic sign '{pretty}' recognized ahead.",
+        "advisory": f"Railway sign '{pretty}' recognized along corridor.",
     }
 
 
 class TrafficSignService:
-    """Singleton independent Traffic Sign Detection & Recognition service."""
+    """Singleton independent Railway Sign Detection & Recognition service."""
 
     _instance: "TrafficSignService | None" = None
     _lock = threading.Lock()
@@ -175,33 +114,21 @@ class TrafficSignService:
         self.model_info: dict = {"status": "lazy_standby"}
         self._load_lock = threading.Lock()
 
-    def _resolve_or_fetch_model_path(self) -> Path:
+    def _resolve_model_path(self) -> Path:
         backend_dir = Path(__file__).resolve().parent.parent.parent
-        custom_env = os.getenv("TRAFFIC_SIGN_MODEL", "").strip()
+        custom_env = os.getenv("RAILWAY_SIGN_MODEL", os.getenv("TRAFFIC_SIGN_MODEL", "")).strip()
+        candidates = []
         if custom_env:
-            for candidate in (Path(custom_env), backend_dir / custom_env):
-                if candidate.is_file():
-                    return candidate
-
-        local_path = backend_dir / "models" / "traffic_sign_yolov8.pt"
-        if local_path.is_file() and local_path.stat().st_size > 1_000_000:
-            return local_path
-
-        # Auto-download dedicated pretrained weights on demand (never touches yolov8n.pt)
-        local_path.parent.mkdir(parents=True, exist_ok=True)
-        url = os.getenv("TRAFFIC_SIGN_MODEL_URL", DEFAULT_TRAFFIC_SIGN_URL)
-        logger.info(f"Downloading dedicated traffic-sign weights from {url} -> {local_path}")
-        import requests
-
-        tmp_path = local_path.with_suffix(".pt.part")
-        with requests.get(url, stream=True, timeout=(20, 180)) as resp:
-            resp.raise_for_status()
-            with open(tmp_path, "wb") as f:
-                for chunk in resp.iter_content(chunk_size=1024 * 256):
-                    if chunk:
-                        f.write(chunk)
-        tmp_path.replace(local_path)
-        return local_path
+            candidates.extend([Path(custom_env), backend_dir / custom_env])
+        candidates.extend([
+            backend_dir / "models" / "railway_sign_yolov8.pt",
+        ])
+        for p in candidates:
+            if p.is_file() and p.stat().st_size > 500_000:
+                return p
+        raise RuntimeError(
+            "Trained railway sign weights (backend/models/railway_sign_yolov8.pt) not found."
+        )
 
     def ensure_loaded(self) -> None:
         if self.model_loaded and self.model is not None:
@@ -212,30 +139,27 @@ class TrafficSignService:
             try:
                 from ultralytics import YOLO
 
-                weights_path = self._resolve_or_fetch_model_path()
-                logger.info(f"Loading TrafficSignService YOLOv8 weights: {weights_path}")
+                weights_path = self._resolve_model_path()
+                logger.info(f"Loading Railway Sign YOLOv8 weights: {weights_path}")
                 self.model = YOLO(str(weights_path))
                 dummy = np.zeros((64, 64, 3), dtype=np.uint8)
                 self.model(dummy, verbose=False)
                 names = getattr(self.model, "names", {}) or {}
-                sign_classes = [
-                    str(v) for v in names.values()
-                    if str(v).lower() not in SIGNAL_ONLY_LABELS
-                ]
+                sign_classes = [str(v) for v in names.values()]
                 self.model_loaded = True
                 self.model_info = {
                     "path": str(weights_path),
-                    "type": "YOLOv8 Traffic Sign Detector",
-                    "task": "traffic_sign_detection_recognition",
+                    "type": "YOLOv8 Railway Trackside Sign Detector",
+                    "task": "railway_sign_detection_recognition",
                     "classes": len(sign_classes),
                     "supported_signs": sign_classes,
                 }
-                logger.info(f"TrafficSignService ready ({len(sign_classes)} sign classes).")
+                logger.info(f"TrafficSignService (Railway Signs) ready ({len(sign_classes)} classes).")
             except Exception as exc:
-                logger.error(f"TrafficSignService model load failed: {exc}")
+                logger.error(f"Railway Sign model load failed: {exc}")
                 self.model_loaded = False
                 self.model_info = {"error": str(exc)}
-                raise RuntimeError(f"Traffic sign model failed to load: {exc}") from exc
+                raise RuntimeError(f"Railway sign model failed to load: {exc}") from exc
 
     def detect_image(
         self,
@@ -254,15 +178,13 @@ class TrafficSignService:
         img_bgr = decode_image_bgr(image_bytes)
         h, w = img_bgr.shape[:2]
 
-        effective_max = 480 if fast_mode else max_dim
+        effective_max = 416 if fast_mode else max_dim
         if max(h, w) > effective_max:
             scale = effective_max / max(h, w)
             img_bgr = cv2.resize(img_bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_LINEAR)
             h, w = img_bgr.shape[:2]
 
-        imgsz = 416 if fast_mode else (640 if max(h, w) >= 640 else max(h, w))
-        imgsz = max(32, int(np.ceil(imgsz / 32) * 32))
-
+        imgsz = 416
         try:
             import torch
             with torch.inference_mode():
@@ -277,9 +199,6 @@ class TrafficSignService:
             cls_id = int(box.cls[0])
             raw_label = str(names.get(cls_id, f"sign_{cls_id}")).strip()
             norm_label = raw_label.lower().replace(" ", "_").replace("-", "_")
-            if norm_label in SIGNAL_ONLY_LABELS:
-                continue
-
             conf_val = float(box.conf[0])
             x1, y1, x2, y2 = (int(v) for v in box.xyxy[0])
             x1, y1 = max(0, x1), max(0, y1)
@@ -309,7 +228,7 @@ class TrafficSignService:
 
         return {
             "status": "success",
-            "module": "traffic_sign",
+            "module": "railway_sign",
             "filename": filename,
             "detections": detections,
             "count": len(detections),
@@ -339,20 +258,20 @@ class TrafficSignService:
                 text = det["display_name"]
                 if show_conf:
                     text += f" {det['confidence']:.0%}"
-                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
+                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
                 ty = max(th + 10, y1)
                 cv2.rectangle(img, (x1, ty - th - 10), (x1 + tw + 10, ty), color, -1)
-                cv2.putText(img, text, (x1 + 5, ty - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 2)
+                cv2.putText(img, text, (x1 + 5, ty - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (255, 255, 255), 2)
         return img
 
     @staticmethod
     def _summarize_alert(detections: list[dict]) -> tuple[str, str]:
         if not detections:
-            return "none", "No traffic signs detected in the frame."
+            return "none", "No railway trackside signs detected in the frame."
         severities = {d["severity"] for d in detections}
         names = ", ".join(sorted({d["display_name"] for d in detections}))
         if "danger" in severities:
-            return "danger", f"PRIORITY SIGN RECOGNIZED: {names}."
+            return "danger", f"PRIORITY RAILWAY SIGN RECOGNIZED: {names}."
         if "warning" in severities:
-            return "warning", f"CAUTION SIGN RECOGNIZED: {names}."
-        return "info", f"SIGN RECOGNIZED: {names}."
+            return "warning", f"CAUTION RAILWAY SIGN RECOGNIZED: {names}."
+        return "info", f"RAILWAY SIGN RECOGNIZED: {names}."

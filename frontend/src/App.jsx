@@ -396,16 +396,16 @@ export default function App() {
               id: 'traffic_sign',
               targetTab: 'traffic_sign',
               isActive: activeTab === 'traffic_sign',
-              title: 'Traffic Sign Recognition',
-              subtitle: 'Regulatory, Warning & Rail Signs',
-              badge: 'YOLOv8 • 17 Signs',
+              title: 'Railway Sign Recognition',
+              subtitle: 'W/L, Speed, TSR Caution & Crossing',
+              badge: 'YOLOv8 • 8 Rail Signs',
               iconBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400',
               activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-                  <polygon points="8.5 3 15.5 3 21 8.5 21 15.5 15.5 21 8.5 21 3 15.5 3 8.5" />
-                  <path d="M8.5 12h7" />
-                  <path d="M12 8.5v7" />
+                  <polygon points="12 3 21 19 3 19" />
+                  <path d="M12 10v4" />
+                  <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
                 </svg>
               ),
             },
@@ -413,17 +413,18 @@ export default function App() {
               id: 'traffic_signal',
               targetTab: 'traffic_signal',
               isActive: activeTab === 'traffic_signal',
-              title: 'Traffic Signal Recognition',
-              subtitle: 'Red / Yellow / Green Aspect AI',
-              badge: 'YOLOv8 + HSV Aspect',
+              title: 'Railway Signal Recognition',
+              subtitle: '4-Aspect & Semaphore Signal AI',
+              badge: 'YOLOv8 • 6 Signal Aspects',
               iconBg: 'bg-slate-900 dark:bg-slate-950 border-slate-700 text-white',
               activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
               icon: (
                 <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
-                  <rect x="7" y="2" width="10" height="20" rx="3" stroke="currentColor" strokeWidth="1.7" />
-                  <circle cx="12" cy="6.8" r="2" fill="#ef4444" />
-                  <circle cx="12" cy="12" r="2" fill="#f59e0b" />
-                  <circle cx="12" cy="17.2" r="2" fill="#22c55e" />
+                  <rect x="7" y="1.5" width="10" height="21" rx="4" stroke="currentColor" strokeWidth="1.6" />
+                  <circle cx="12" cy="5.5" r="1.5" fill="#f59e0b" />
+                  <circle cx="12" cy="9.8" r="1.5" fill="#22c55e" />
+                  <circle cx="12" cy="14.1" r="1.5" fill="#f59e0b" />
+                  <circle cx="12" cy="18.4" r="1.5" fill="#ef4444" />
                 </svg>
               ),
             },
@@ -469,7 +470,7 @@ export default function App() {
             <div>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">FEED CHANNEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : activeTab === 'traffic_sign' ? 'Traffic Sign AI' : activeTab === 'traffic_signal' ? 'Traffic Signal AI' : 'Audit Register'}
+                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : activeTab === 'traffic_sign' ? 'Railway Sign AI' : activeTab === 'traffic_signal' ? 'Railway Signal AI' : 'Audit Register'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -482,9 +483,9 @@ export default function App() {
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">NEURAL MODEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
                 {activeTab === 'traffic_sign'
-                  ? 'YOLOv8 Traffic Sign Engine'
+                  ? 'YOLOv8 Railway Sign Engine'
                   : activeTab === 'traffic_signal'
-                  ? 'YOLOv8 + HSV Aspect Engine'
+                  ? 'YOLOv8 Railway Signal Engine'
                   : 'YOLOv8 Edge Neural Engine'}
               </p>
             </div>
