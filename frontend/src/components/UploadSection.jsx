@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { Upload, Image as ImageIcon, Film, Camera, History, FolderOpen, Train, ShieldAlert, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { DEMO_SCENARIOS } from '../utils/demoScenarios'
 
-const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp,.bmp'
-const VIDEO_ACCEPT = '.mp4,.avi,.mov,.mkv'
+const IMAGE_ACCEPT = 'image/*'
+const VIDEO_ACCEPT = 'video/*,.mp4,.avi,.mov,.mkv,.webm,.m4v,.3gp'
 
 export default function UploadSection({
   activeTab,
@@ -198,7 +198,10 @@ export default function UploadSection({
               type="file"
               accept={accept}
               className="hidden"
-              onChange={(e) => handleFile(e.target.files[0])}
+              onChange={(e) => {
+                handleFile(e.target.files?.[0])
+                e.target.value = ''
+              }}
               disabled={disabled}
             />
           </div>

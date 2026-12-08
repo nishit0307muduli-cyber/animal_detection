@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getHealth, getApiBaseUrl } from './services/api'
+import { prepareCameraImageForUpload } from './utils/imagePrep'
 import { useDetection } from './hooks/useDetection'
 import { useAnimatedCounter } from './hooks/useAnimatedCounter'
 import { playSound } from './utils/audioAlert'
@@ -99,10 +100,17 @@ export default function App() {
     try {
       // 30s timeout on manual or waking check to allow Render free tier container spin-up
       const timeout = isManual || backendStatus === 'waking_up' ? 30000 : 15000
-      await getHealth(timeout)
+      const res = await getHealth(timeout)
+      if (res?.data?.status !== 'ok') {
+        throw new Error('Unexpected health response from server')
+      }
       setBackendStatus('online')
       failCountRef.current = 0
     } catch (err) {
+      if (err.isHtmlFallback || err.response?.status === 404 || err.response?.status === 405) {
+        setBackendStatus('offline')
+        return
+      }
       // If error is timeout or 502/503 (Render waking up from sleep)
       const isRenderSpinup =
         err.code === 'ECONNABORTED' ||
@@ -110,7 +118,10 @@ export default function App() {
         err.response?.status === 503 ||
         err.message?.includes('Network Error')
 
-      if (isRenderSpinup || failCountRef.current < 2) {
+      if (isRenderSpinup && failCountRef.current < 5) {
+        failCountRef.current += 1
+        setBackendStatus('waking_up')
+      } else if (failCountRef.current < 2) {
         failCountRef.current += 1
         setBackendStatus('waking_up')
       } else {
@@ -252,7 +263,8 @@ export default function App() {
     setPreviewUrl(url)
 
     if (activeTab === 'image') {
-      await runImageDetection(file, settings)
+      const prepared = await prepareCameraImageForUpload(file)
+      await runImageDetection(prepared, settings)
     } else {
       await runVideoDetection(file, settings)
     }

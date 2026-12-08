@@ -37,6 +37,57 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Catch SPA HTML fallback responses (common when Vercel frontend lacks VITE_API_URL)
+api.interceptors.response.use(
+  (response) => {
+    if (
+      typeof response.data === 'string' &&
+      response.data.trimStart().startsWith('<')
+    ) {
+      const err = new Error(
+        'Backend API not connected (received HTML instead of JSON). Open Server Settings in the top bar and enter your FastAPI backend URL.'
+      )
+      err.isHtmlFallback = true
+      return Promise.reject(err)
+    }
+    return response
+  },
+  (error) => Promise.reject(error)
+)
+
+/** Resolve relative backend URLs like /outputs/... against configured API host */
+export const resolveApiAssetUrl = (path) => {
+  if (!path) return ''
+  if (/^https?:\/\//i.test(path)) return path
+  const base = getApiBaseUrl()
+  return base ? `${base}${path.startsWith('/') ? '' : '/'}${path}` : path
+}
+
+/** Format user-friendly diagnostics from Axios / FastAPI errors */
+export const formatApiError = (err, fallback = 'Request failed.') => {
+  if (!err) return fallback
+  if (err.isHtmlFallback) return err.message
+  const detail = err.response?.data?.detail
+  if (typeof detail === 'string' && detail.trim()) return detail
+  const status = err.response?.status
+  if (status === 405 || status === 404) {
+    return `Backend endpoint unavailable (HTTP ${status}). Verify your FastAPI server is running and configured in Server Settings.`
+  }
+  if (status === 413) {
+    return 'Uploaded file is too large for the server proxy (HTTP 413). Try a smaller video or higher keyframe sampling.'
+  }
+  if (status === 502 || status === 503 || status === 504) {
+    return `Backend server is starting up or temporarily unavailable (HTTP ${status}). Wait ~30s and retry.`
+  }
+  if (err.code === 'ECONNABORTED') {
+    return 'Request timed out while uploading or running inference. If using Render free tier, wait 30s for cold-start and retry.'
+  }
+  if (err.message === 'Network Error') {
+    return 'Cannot reach AI backend server. Start the local backend or set your Render server URL in Header -> Server Settings.'
+  }
+  return err.message || fallback
+}
+
 /** GET /api/health (with configurable timeout) */
 export const getHealth = (timeout = 25000) => api.get('/health', { timeout })
 
@@ -74,6 +125,7 @@ export const detectVideo = (file, settings = {}, onProgress) => {
   fd.append('danger_zone', JSON.stringify(settings.dangerZone ?? []))
   return api.post('/detect/video', fd, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 300000, // 5 min allowance for large video uploads
     onUploadProgress: onProgress
       ? (e) => { if (e.total) onProgress(Math.round((e.loaded / e.total) * 100)) }
       : undefined,

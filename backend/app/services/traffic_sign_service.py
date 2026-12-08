@@ -14,6 +14,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from app.utils.file_utils import decode_image_bgr
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_TRAFFIC_SIGN_URL = (
@@ -249,10 +251,7 @@ class TrafficSignService:
         self.ensure_loaded()
         t0 = time.perf_counter()
 
-        arr = np.frombuffer(image_bytes, np.uint8)
-        img_bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if img_bgr is None:
-            raise ValueError("Could not decode image. File may be corrupt or unsupported.")
+        img_bgr = decode_image_bgr(image_bytes)
         h, w = img_bgr.shape[:2]
 
         effective_max = 480 if fast_mode else max_dim

@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
-import { detectImage, detectVideo, pollJob, getResults } from '../services/api'
+import { detectImage, detectVideo, pollJob, getResults, formatApiError } from '../services/api'
 
 const POLL_INTERVAL = 1500   // ms
 
@@ -18,9 +18,11 @@ export function useDetection() {
 
   const _startPoll = useCallback((jobId) => {
     _stopPoll()
+    let consecutiveErrors = 0
     pollRef.current = setInterval(async () => {
       try {
         const { data: jobStatus } = await pollJob(jobId)
+        consecutiveErrors = 0
         setVideoJob((prev) => ({ ...prev, ...jobStatus }))
 
         if (jobStatus.status === 'completed') {
@@ -34,8 +36,13 @@ export function useDetection() {
           setStatus('error')
         }
       } catch (e) {
-        // Keep polling; transient network errors happen
+        consecutiveErrors += 1
         console.warn('Poll error:', e.message)
+        if (e.response?.status === 404 || consecutiveErrors >= 5) {
+          _stopPoll()
+          setError(formatApiError(e, 'Lost connection while polling video processing job.'))
+          setStatus('error')
+        }
       }
     }, POLL_INTERVAL)
   }, [])
@@ -52,8 +59,7 @@ export function useDetection() {
       setImageResult(data)
       setStatus('completed')
     } catch (e) {
-      const msg = e.response?.data?.detail || e.message || 'Detection failed.'
-      setError(msg)
+      setError(formatApiError(e, 'Detection failed.'))
       setStatus('error')
     }
   }, [])
@@ -72,8 +78,7 @@ export function useDetection() {
       setStatus('processing')
       _startPoll(jobId)
     } catch (e) {
-      const msg = e.response?.data?.detail || e.message || 'Upload failed.'
-      setError(msg)
+      setError(formatApiError(e, 'Video upload failed.'))
       setStatus('error')
     }
   }, [_startPoll])

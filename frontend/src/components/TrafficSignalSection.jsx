@@ -3,7 +3,8 @@ import {
   CircleDot, Upload, Camera, CameraOff, Play, Square, AlertTriangle,
   CheckCircle2, ShieldAlert, Clock, Sliders, Image as ImageIcon, RefreshCw
 } from 'lucide-react'
-import { detectTrafficSignalImage } from '../services/api'
+import { detectTrafficSignalImage, formatApiError } from '../services/api'
+import { prepareCameraImageForUpload } from '../utils/imagePrep'
 import { playSound } from '../utils/audioAlert'
 
 const STATE_BADGE_CLASSES = {
@@ -90,8 +91,9 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
     setLoading(true)
 
     try {
+      const prepared = await prepareCameraImageForUpload(file)
       const { data } = await detectTrafficSignalImage(
-        file,
+        prepared,
         { confidence, showLabels, showConf },
         { returnImage: true, fastMode: false }
       )
@@ -102,7 +104,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
         else playSound('clear', true)
       }
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Traffic signal detection failed.')
+      setError(formatApiError(err, 'Traffic signal detection failed.'))
     } finally {
       setLoading(false)
     }
@@ -174,6 +176,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
         { confidence, showLabels, showConf },
         { returnImage: false, fastMode: true }
       )
+      setError(null)
       setLiveLatency(Math.round(performance.now() - t0))
       const dets = data.detections ?? []
       setLiveDetections(dets)
@@ -181,7 +184,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
       setLiveAlertMsg(data.alert_message || '')
       drawLiveOverlay(dets, vw, vh, data.image_size || { width: targetW, height: targetH })
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Live frame signal error')
+      setError(formatApiError(err, 'Live frame signal error'))
     } finally {
       isDetectingRef.current = false
     }
@@ -306,9 +309,12 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".jpg,.jpeg,.png,.webp,.bmp"
+                  accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleAnalyzeFile(e.target.files[0])}
+                  onChange={(e) => {
+                    handleAnalyzeFile(e.target.files?.[0])
+                    e.target.value = ''
+                  }}
                 />
                 <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm">
                   {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
@@ -403,7 +409,7 @@ export default function TrafficSignalSection({ backendOnline, soundEnabled = tru
                 />
                 <canvas
                   ref={overlayCanvasRef}
-                  className={`absolute inset-0 w-full h-full pointer-events-none ${!isStreaming ? 'hidden' : ''}`}
+                  className={`absolute inset-0 w-full h-full max-h-[420px] object-contain pointer-events-none ${!isStreaming ? 'hidden' : ''}`}
                 />
                 {!isStreaming && (
                   <div className="text-center p-6 text-slate-400 space-y-2">

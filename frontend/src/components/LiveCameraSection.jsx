@@ -4,7 +4,7 @@ import {
   RefreshCw, Settings, Info, Cpu, Play, Square, ExternalLink,
   SwitchCamera, Smartphone, Zap
 } from 'lucide-react'
-import { detectImage } from '../services/api'
+import { detectImage, formatApiError } from '../services/api'
 import { playSound } from '../utils/audioAlert'
 import { DEMO_SCENARIOS } from '../utils/demoScenarios'
 
@@ -207,10 +207,10 @@ export default function LiveCameraSection({
   const processFrame = useCallback(async () => {
     if (isDetectingRef.current || !videoRef.current || !isStreamingRef.current) return
     const video = videoRef.current
-    if (video.readyState < 2) return // Wait for video frame data
+    if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return
 
-    const vw = video.videoWidth || 640
-    const vh = video.videoHeight || 480
+    const vw = video.videoWidth
+    const vh = video.videoHeight
 
     // Reuse persistent offscreen canvas to avoid garbage collection pauses
     if (!offscreenCanvasRef.current) {
@@ -219,9 +219,6 @@ export default function LiveCameraSection({
     const offscreen = offscreenCanvasRef.current
 
     // Dynamically size capture frame according to speed preset
-    // Turbo: 352px (super fast, matches imgsz=320 in YOLO ~35ms)
-    // Fast: 448px (balanced ~50ms)
-    // Standard: 576px (high quality ~90ms)
     const preset = speedPresetRef.current
     const targetW = preset === 'turbo' ? 352 : (preset === 'fast' ? 448 : 576)
     const targetH = Math.round((vh / vw) * targetW) || (preset === 'turbo' ? 264 : 384)
@@ -249,12 +246,16 @@ export default function LiveCameraSection({
           returnImage: false,
           fastMode: preset !== 'balanced',
         })
+        if (!data || !Array.isArray(data.detections)) {
+          throw new Error('Backend returned unexpected live detection payload.')
+        }
+        setErrorMsg(null)
         const elapsed = Math.round(performance.now() - t0)
         setLatency(elapsed)
         setFps(Math.round(1000 / Math.max(elapsed, 30)))
         setTotalScannedFrames(prev => prev + 1)
 
-        const dets = data.detections ?? []
+        const dets = data.detections
         setLiveDetections(dets)
         const alertLvl = data.alert_level ?? 'none'
         setActiveAlert(alertLvl)
@@ -271,22 +272,18 @@ export default function LiveCameraSection({
 
         drawOverlay(dets, vw, vh, data.image_size || { width: targetW, height: targetH })
       } else {
-        // Backend offline or spinning up: Real camera feed running, 0 animals detected
+        // Backend offline or spinning up: display video feed and warn user instead of silent pass
         const elapsed = Math.round(performance.now() - t0)
         setLatency(elapsed)
         setFps(4)
         setTotalScannedFrames(prev => prev + 1)
-
-        // NO FAKE DETECTIONS: Truly report 0 animals detected
         setLiveDetections([])
         setActiveAlert('none')
-        if (onAlertChange) {
-          onAlertChange('none', 'No animals are detected.')
-        }
+        setErrorMsg('Backend server is offline or waking up. Live camera preview is running, but AI inference requires a connected FastAPI server (click Server status in Header).')
         drawOverlay([], vw, vh)
       }
     } catch (err) {
-      console.debug('Frame inference error:', err.message)
+      setErrorMsg(formatApiError(err, 'Live frame inference failed.'))
     } finally {
       isDetectingRef.current = false
     }
@@ -704,7 +701,7 @@ export default function LiveCameraSection({
         {/* Real-time Bounding Box & Danger Zone Canvas */}
         <canvas
           ref={overlayCanvasRef}
-          className={`absolute inset-0 w-full h-full pointer-events-none ${!isStreaming ? 'hidden' : ''}`}
+          className={`absolute inset-0 w-full h-full max-h-[460px] object-contain pointer-events-none ${!isStreaming ? 'hidden' : ''}`}
         />
 
         {/* Standby Placeholder */}

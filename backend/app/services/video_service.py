@@ -143,6 +143,15 @@ class VideoService:
             if total_frames <= 0:
                 raise ValueError("Video has no readable frames.")
 
+            # Normalize oversized 4K/portrait phone videos & enforce even dims for H.264/MP4V
+            max_video_dim = 960
+            if max(width, height) > max_video_dim:
+                scale = max_video_dim / max(width, height)
+                width = int(width * scale)
+                height = int(height * scale)
+            width = max(2, width - (width % 2))
+            height = max(2, height - (height % 2))
+
             job.total_frames = total_frames
             job.message      = f"Processing {total_frames} frames…"
 
@@ -152,6 +161,8 @@ class VideoService:
             if not writer.isOpened():
                 fourcc = cv2.VideoWriter_fourcc(*"mp4v")
                 writer = cv2.VideoWriter(str(output_path), fourcc, fps, (width, height))
+            if not writer.isOpened():
+                raise RuntimeError("Could not initialize output video encoder.")
 
             frame_detections = []
             alert_frames     = 0
@@ -163,6 +174,8 @@ class VideoService:
                 ret, frame = cap.read()
                 if not ret:
                     break
+                if frame.shape[1] != width or frame.shape[0] != height:
+                    frame = cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
 
                 if idx % sample_rate == 0:
                     annotated, dets = detection_svc.detect_frame(

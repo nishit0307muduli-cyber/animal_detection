@@ -8,6 +8,7 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
   Tooltip, Cell, AreaChart, Area
 } from 'recharts'
+import { downloadUrl, resolveApiAssetUrl } from '../services/api'
 
 const FAUNA_NAMES = {
   bird: 'Avian (Bird)',
@@ -422,8 +423,9 @@ function VideoResults({ result, jobId }) {
       {result.output_video_url && (
         <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 relative">
           <video
-            src={result.output_video_url}
+            src={resolveApiAssetUrl(result.output_video_url)}
             controls
+            playsInline
             className="w-full max-h-96 object-contain bg-black"
             preload="metadata"
           />
@@ -434,7 +436,7 @@ function VideoResults({ result, jobId }) {
       {result.output_video_url && (
         <div>
           <a
-            href={`/api/download/${jobId}`}
+            href={downloadUrl(jobId)}
             download
             className="btn-primary text-xs py-2 px-4 inline-flex items-center gap-2"
           >

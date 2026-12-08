@@ -14,6 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from app.utils.file_utils import decode_image_bgr
 from app.utils.zone_utils import bbox_overlaps_zone, zone_points_to_pixels
 
 logger = logging.getLogger(__name__)
@@ -131,11 +132,8 @@ class DetectionService:
 
         t0 = time.perf_counter()
 
-        # Decode image
-        arr = np.frombuffer(image_bytes, np.uint8)
-        img_bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if img_bgr is None:
-            raise ValueError("Could not decode image. File may be corrupt or unsupported.")
+        # Decode image with EXIF orientation support
+        img_bgr = decode_image_bgr(image_bytes)
         h, w = img_bgr.shape[:2]
 
         # In fast_mode (live stream frames), downscale to 384 max dimension to achieve 35-40ms inference

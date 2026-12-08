@@ -176,3 +176,15 @@ def test_traffic_endpoints_reject_invalid_files(client):
         files={"file": ("bad.txt", b"not an image", "text/plain")},
     )
     assert res2.status_code == 400
+
+
+def test_camera_image_validation_and_decode():
+    from app.utils.file_utils import decode_image_bgr, validate_image_file
+
+    raw = _sample_jpeg_bytes()
+    validate_image_file("IMG_20261208.JPG", "image/jpg", len(raw))
+    validate_image_file("camera_photo.jfif", "application/octet-stream", len(raw))
+    validate_image_file("mobile_upload", "image/jpeg", len(raw))
+
+    bgr = decode_image_bgr(raw)
+    assert bgr.shape == (120, 120, 3)
