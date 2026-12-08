@@ -98,21 +98,21 @@ def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, f
 
     lum_weight = (v_ch.astype(np.float32) / 255.0) ** 1.5
 
-    red_hsv = ((h_ch <= 11) | (h_ch >= 165)) & (s_ch >= 65) & (v_ch >= 80)
-    red_rgb = (r_ch >= 170) & (r_ch.astype(np.int16) - g_ch.astype(np.int16) >= 45) & (
+    red_hsv = ((h_ch <= 11) | (h_ch >= 165)) & (s_ch >= 75) & (v_ch >= 80)
+    red_rgb = (r_ch >= 175) & (s_ch >= 65) & (r_ch.astype(np.int16) - g_ch.astype(np.int16) >= 45) & (
         r_ch.astype(np.int16) - b_ch.astype(np.int16) >= 45
     )
     red_mask = red_hsv | red_rgb
 
-    yellow_hsv = (h_ch >= 12) & (h_ch <= 36) & (s_ch >= 70) & (v_ch >= 95)
-    yellow_rgb = (r_ch >= 180) & (g_ch >= 120) & (b_ch <= 115) & (
+    yellow_hsv = (h_ch >= 12) & (h_ch <= 35) & (s_ch >= 85) & (v_ch >= 105)
+    yellow_rgb = (r_ch >= 190) & (g_ch >= 135) & (b_ch <= 110) & (s_ch >= 70) & (
         np.abs(r_ch.astype(np.int16) - g_ch.astype(np.int16)) <= 90
     )
     yellow_mask = yellow_hsv | yellow_rgb
 
-    green_hsv = (h_ch >= 37) & (h_ch <= 98) & (s_ch >= 55) & (v_ch >= 75)
-    green_rgb = (g_ch >= 150) & (g_ch.astype(np.int16) - r_ch.astype(np.int16) >= 25) & (
-        g_ch.astype(np.int16) >= b_ch.astype(np.int16) - 20
+    green_hsv = (h_ch >= 36) & (h_ch <= 104) & (s_ch >= 70) & (v_ch >= 110)
+    green_rgb = (g_ch >= 165) & (s_ch >= 65) & (g_ch.astype(np.int16) - r_ch.astype(np.int16) >= 30) & (
+        g_ch.astype(np.int16) >= b_ch.astype(np.int16) - 25
     )
     green_mask = green_hsv | green_rgb
 
@@ -122,7 +122,7 @@ def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, f
 
     scores = {"red": red_score, "yellow": yellow_score, "green": green_score}
     total_score = red_score + yellow_score + green_score
-    min_activation = max(4.0, float(rh * rw) * 0.008)
+    min_activation = max(2.5, float(rh * rw) * 0.002)
 
     best_state = max(scores, key=scores.get)
     best_score = scores[best_state]
@@ -141,6 +141,47 @@ def classify_signal_state(crop_bgr: np.ndarray) -> tuple[str, float, dict[str, f
     dominance = best_score / (total_score + 1e-6)
     state_conf = round(float(min(0.99, max(0.50, dominance))), 4)
     return best_state, state_conf, {k: round(v, 2) for k, v in scores.items()}
+
+
+def _predict_single(model, img_bgr: np.ndarray, **kwargs):
+    try:
+        import torch
+        with torch.inference_mode():
+            return model.predict(img_bgr, verbose=False, **kwargs)[0]
+    except Exception:
+        return model.predict(img_bgr, verbose=False, **kwargs)[0]
+
+
+def _bbox_iou(a: dict[str, int], b: dict[str, int]) -> float:
+    ix1, iy1 = max(a["x1"], b["x1"]), max(a["y1"], b["y1"])
+    ix2, iy2 = min(a["x2"], b["x2"]), min(a["y2"], b["y2"])
+    inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+    if inter <= 0:
+        return 0.0
+    area_a = max(1, (a["x2"] - a["x1"]) * (a["y2"] - a["y1"]))
+    area_b = max(1, (b["x2"] - b["x1"]) * (b["y2"] - b["y1"]))
+    return inter / float(area_a + area_b - inter)
+
+
+def _build_signal_detection(
+    state: str,
+    state_conf: float,
+    det_conf: float,
+    color_scores: dict[str, float],
+    bbox: dict[str, int],
+) -> dict:
+    meta = SIGNAL_STATE_META.get(state, SIGNAL_STATE_META["unknown"])
+    return {
+        "label": meta["label"],
+        "display_name": meta["display_name"],
+        "state": state,
+        "state_confidence": state_conf,
+        "confidence": round(det_conf, 4),
+        "severity": meta["severity"],
+        "action": meta["action"],
+        "color_scores": color_scores,
+        "bbox": bbox,
+    }
 
 
 def _map_cls_to_state(cls_name: str, crop_bgr: np.ndarray, det_conf: float) -> tuple[str, float, dict[str, float]]:
@@ -185,6 +226,7 @@ class TrafficSignalService:
             return
         self._initialized = True
         self.model = None
+        self.coco_model = None
         self.model_loaded = False
         self.model_info: dict = {"status": "lazy_standby"}
         self._load_lock = threading.Lock()
@@ -219,6 +261,16 @@ class TrafficSignalService:
                 self.model = YOLO(final_path)
                 dummy = np.zeros((64, 64, 3), dtype=np.uint8)
                 self.model(dummy, verbose=False)
+
+                coco_weights = Path(__file__).resolve().parent.parent.parent / "yolov8n.pt"
+                if coco_weights.is_file():
+                    try:
+                        self.coco_model = YOLO(str(coco_weights))
+                        self.coco_model(dummy, classes=[9], verbose=False)
+                    except Exception as coco_exc:
+                        logger.warning(f"Auxiliary COCO signal housing loader skipped: {coco_exc}")
+                        self.coco_model = None
+
                 names = getattr(self.model, "names", {}) or {}
                 self.model_loaded = True
                 self.model_info = {
@@ -259,12 +311,18 @@ class TrafficSignalService:
             h, w = img_bgr.shape[:2]
 
         imgsz = 416
-        try:
-            import torch
-            with torch.inference_mode():
-                results = self.model.predict(img_bgr, conf=confidence, imgsz=imgsz, verbose=False)[0]
-        except Exception:
-            results = self.model.predict(img_bgr, conf=confidence, imgsz=imgsz, verbose=False)[0]
+        results = _predict_single(self.model, img_bgr, conf=confidence, imgsz=imgsz)
+        coco_results = (
+            _predict_single(
+                self.coco_model,
+                img_bgr,
+                conf=max(0.15, confidence * 0.42),
+                imgsz=480 if fast_mode else 640,
+                classes=[9],
+            )
+            if self.coco_model is not None
+            else None
+        )
 
         names = getattr(self.model, "names", {}) or {}
         detections: list[dict] = []
@@ -281,19 +339,37 @@ class TrafficSignalService:
 
             crop = img_bgr[y1:y2, x1:x2]
             state, state_conf, color_scores = _map_cls_to_state(cls_name, crop, det_conf)
-            meta = SIGNAL_STATE_META.get(state, SIGNAL_STATE_META["unknown"])
+            detections.append(
+                _build_signal_detection(state, state_conf, det_conf, color_scores, {"x1": x1, "y1": y1, "x2": x2, "y2": y2})
+            )
 
-            detections.append({
-                "label": meta["label"],
-                "display_name": meta["display_name"],
-                "state": state,
-                "state_confidence": state_conf,
-                "confidence": round(det_conf, 4),
-                "severity": meta["severity"],
-                "action": meta["action"],
-                "color_scores": color_scores,
-                "bbox": {"x1": x1, "y1": y1, "x2": x2, "y2": y2},
-            })
+        # Hybrid pass: localize real-world visored signal masts via COCO class 9 + HSV aspect analysis
+        if coco_results is not None:
+            lit_candidates: list[dict] = []
+            unlit_candidates: list[dict] = []
+            for box in coco_results.boxes:
+                det_conf = float(box.conf[0])
+                x1, y1, x2, y2 = (int(v) for v in box.xyxy[0])
+                x1, y1 = max(0, x1), max(0, y1)
+                x2, y2 = min(w, x2), min(h, y2)
+                if x2 <= x1 or y2 <= y1:
+                    continue
+                bbox = {"x1": x1, "y1": y1, "x2": x2, "y2": y2}
+                if any(_bbox_iou(bbox, existing["bbox"]) >= 0.35 for existing in detections):
+                    continue
+
+                crop = img_bgr[y1:y2, x1:x2]
+                state, state_conf, color_scores = classify_signal_state(crop)
+                if state in ("red", "yellow", "double_yellow", "green"):
+                    eff_conf = round(max(det_conf, min(0.95, 0.45 * det_conf + 0.55 * state_conf)), 4)
+                    if eff_conf >= confidence and not any(_bbox_iou(bbox, c["bbox"]) >= 0.40 for c in lit_candidates):
+                        lit_candidates.append(_build_signal_detection(state, state_conf, eff_conf, color_scores, bbox))
+                elif det_conf >= max(confidence, 0.45):
+                    unlit_candidates.append(_build_signal_detection("unknown", 0.0, det_conf, color_scores, bbox))
+
+            detections.extend(lit_candidates)
+            if not detections and unlit_candidates:
+                detections.append(max(unlit_candidates, key=lambda d: d["confidence"]))
 
         annotated_b64 = None
         if return_image:
