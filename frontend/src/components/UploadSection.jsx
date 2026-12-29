@@ -91,7 +91,7 @@ export default function UploadSection({
             <span>Real-Time Optical Sensor Active</span>
           </p>
           <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
-            Streaming active optical frames through edge inference. Supported inputs include mobile device rear cameras, USB industrial webcams, and RTSP CCTV endpoints.
+            Real-time animal detection using your mobile rear camera, webcam, or sample corridor simulation.
           </p>
         </div>
       )}
@@ -114,9 +114,9 @@ export default function UploadSection({
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-              Standard Railway Benchmark Scenarios
+              Sample Test Scenarios
             </span>
-            <span className="text-[11px] font-mono text-slate-400">Validated Test Slices</span>
+            <span className="text-[11px] font-mono text-slate-400">Instant Preview</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

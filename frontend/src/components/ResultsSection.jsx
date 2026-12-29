@@ -121,7 +121,7 @@ function ImageResults({ result, previewUrl }) {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>AI Neural Annotated</span>
+            <span>Detected View</span>
           </button>
           <button
             onClick={() => setViewMode('original')}
@@ -132,14 +132,12 @@ function ImageResults({ result, previewUrl }) {
             }`}
           >
             <Layers className="w-3.5 h-3.5 text-slate-500" />
-            <span>Raw Optical Capture</span>
+            <span>Original Image</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
-          <span>FRAME: {result.image_size?.width ?? 800}×{result.image_size?.height ?? 500} PX</span>
-          <span>•</span>
-          <span className="font-semibold text-blue-600 dark:text-blue-400">YOLOv8 Real-Time Tensor</span>
+          <span>RESOLUTION: {result.image_size?.width ?? 800}×{result.image_size?.height ?? 500} PX</span>
         </div>
       </div>
 
@@ -148,7 +146,7 @@ function ImageResults({ result, previewUrl }) {
         {/* Top telemetry badges */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
           <div className="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-900/90 text-slate-200 border border-slate-700 backdrop-blur-sm">
-            {viewMode === 'annotated' ? 'YOLOv8 NEURAL OVERLAY ACTIVE' : 'RAW OPTICAL STREAM'}
+            {viewMode === 'annotated' ? 'AI DETECTION OVERLAY' : 'ORIGINAL IMAGE'}
           </div>
           {hasDanger && (
             <div className="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-red-600 text-white shadow-sm flex items-center gap-1.5">
@@ -202,9 +200,9 @@ function ImageResults({ result, previewUrl }) {
         />
         <StatBox
           icon={<Clock className="w-4 h-4 text-slate-400" />}
-          label="INFERENCE LATENCY"
+          label="PROCESSING TIME"
           value={`${((result.processing_time || 0.04) * 1000).toFixed(0)} ms`}
-          sub="Edge Neural Processor"
+          sub="Frame Analysis Speed"
           color="text-slate-900 dark:text-white"
         />
         <StatBox
@@ -331,7 +329,7 @@ function ImageResults({ result, previewUrl }) {
         </div>
       )}
 
-      {/* Action Buttons: Download Annotated Frame, Export Dossier, Inspect JSON */}
+      {/* Action Buttons: Download Annotated Frame & Export Incident Dossier */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap items-center gap-2">
           {result.annotated_image && (
@@ -348,28 +346,13 @@ function ImageResults({ result, previewUrl }) {
           <button
             onClick={downloadJsonReport}
             className="btn-secondary text-xs py-2 px-3.5"
-            title="Download Formatted Incident Dossier"
+            title="Download Formatted Incident Report"
           >
             <FileJson className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>Export Incident Dossier</span>
+            <span>Export Incident Report</span>
           </button>
         </div>
-
-        <button
-          onClick={() => setShowJson(!showJson)}
-          className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-mono flex items-center gap-1"
-        >
-          <span>{showJson ? 'Hide Raw Telemetry JSON' : 'Inspect Raw Telemetry JSON'}</span>
-          {showJson ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        </button>
       </div>
-
-      {/* Collapsible Raw Telemetry Data */}
-      {showJson && (
-        <pre className="p-3.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-200 overflow-x-auto max-h-56 leading-relaxed">
-          {JSON.stringify({ ...result, annotated_image: '[TRUNCATED BASE64]' }, null, 2)}
-        </pre>
-      )}
     </div>
   )
 }
@@ -562,7 +545,7 @@ function VideoProgress({ job, uploadPct, status }) {
   const pct = isUploading
     ? uploadPct
     : Math.round((job?.progress ?? 0) * 100)
-  const label = isUploading ? 'Uploading Optical Stream...' : (job?.message ?? 'Processing Neural Inference...')
+  const label = isUploading ? 'Uploading Video...' : (job?.message ?? 'Analyzing Video Frames...')
 
   return (
     <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
@@ -581,7 +564,7 @@ function VideoProgress({ job, uploadPct, status }) {
       {job && (
         <div className="flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 font-mono">
           <span>Processed: {job.frames_processed} / {job.total_frames || '?'} frames</span>
-          <span className="text-blue-600 dark:text-blue-400">YOLOv8 Edge Neural Pipeline</span>
+          <span className="text-blue-600 dark:text-blue-400">Video Detection Active</span>
         </div>
       )}
     </div>
@@ -600,10 +583,10 @@ export default function ResultsSection({
       <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Inspection Telemetry
+            Detection Results
           </p>
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
-            Neural Vision Telemetry & Threat Analysis
+            Track Safety & Wildlife Analysis
           </p>
         </div>
         <button id="reset-btn" className="btn-secondary text-xs py-1.5 px-3" onClick={onReset}>
@@ -622,7 +605,7 @@ export default function ResultsSection({
           <div className="w-8 h-8 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
           <div>
             <p className="text-sm font-semibold text-slate-900 dark:text-white font-mono">
-              Executing YOLOv8 Inference Pipeline...
+              Analyzing Track Image...
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Analyzing ballast bed, boundary polygon and 10 protected wildlife classifications

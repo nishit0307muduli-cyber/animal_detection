@@ -279,7 +279,7 @@ export default function LiveCameraSection({
         setTotalScannedFrames(prev => prev + 1)
         setLiveDetections([])
         setActiveAlert('none')
-        setErrorMsg('Backend server is offline or waking up. Live camera preview is running, but AI inference requires a connected FastAPI server (click Server status in Header).')
+        setErrorMsg('Live camera preview is active while the AI detection service finishes connecting.')
         drawOverlay([], vw, vh)
       }
     } catch (err) {

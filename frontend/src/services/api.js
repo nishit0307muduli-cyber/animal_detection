@@ -32,13 +32,21 @@ const isLocalOrBackendOrigin = (hostname) => {
 
 // Get configured backend URL from localStorage (RailVision AI), env, cloud fallback, or relative path
 export const getApiBaseUrl = () => {
+  if (typeof window !== 'undefined' && !isLocalOrBackendOrigin(window.location.hostname)) {
+    // Hosted web deployments always auto-connect seamlessly without manual API setup
+    localStorage.removeItem('railvision_api_url')
+    localStorage.removeItem('railguard_api_url')
+    if (import.meta.env.VITE_API_URL) {
+      return normalizeHostUrl(import.meta.env.VITE_API_URL)
+    }
+    return DEFAULT_CLOUD_API_URL
+  }
   if (typeof window !== 'undefined') {
     const rawCustom = localStorage.getItem('railvision_api_url') || localStorage.getItem('railguard_api_url')
     const normalized = normalizeHostUrl(rawCustom)
     if (normalized && !isSameFrontendHost(normalized)) {
       return normalized
     }
-    // Auto-clear mistakenly saved frontend URL so default cloud backend takes over
     if (rawCustom && isSameFrontendHost(normalized)) {
       localStorage.removeItem('railvision_api_url')
       localStorage.removeItem('railguard_api_url')
@@ -46,9 +54,6 @@ export const getApiBaseUrl = () => {
   }
   if (import.meta.env.VITE_API_URL) {
     return normalizeHostUrl(import.meta.env.VITE_API_URL)
-  }
-  if (typeof window !== 'undefined' && !isLocalOrBackendOrigin(window.location.hostname)) {
-    return DEFAULT_CLOUD_API_URL
   }
   return ''
 }
@@ -85,7 +90,7 @@ api.interceptors.response.use(
       response.data.trimStart().startsWith('<')
     ) {
       const err = new Error(
-        'Backend API not connected (received HTML instead of JSON). Open Server Settings in the top bar and enter your FastAPI backend URL.'
+        'Detection service is temporarily unavailable. Please try again in a moment.'
       )
       err.isHtmlFallback = true
       return Promise.reject(err)
@@ -111,19 +116,19 @@ export const formatApiError = (err, fallback = 'Request failed.') => {
   if (typeof detail === 'string' && detail.trim()) return detail
   const status = err.response?.status
   if (status === 405 || status === 404) {
-    return `Backend endpoint unavailable (HTTP ${status}). Verify your FastAPI server is running and configured in Server Settings.`
+    return `Service endpoint unavailable (HTTP ${status}). Please try again shortly.`
   }
   if (status === 413) {
-    return 'Uploaded file is too large for the server proxy (HTTP 413). Try a smaller video or higher keyframe sampling.'
+    return 'Uploaded file is too large. Try a smaller video or higher keyframe sampling.'
   }
   if (status === 502 || status === 503 || status === 504) {
-    return `Backend server is starting up or temporarily unavailable (HTTP ${status}). Wait ~30s and retry.`
+    return `Detection service is starting up (HTTP ${status}). Please wait ~30s and retry.`
   }
   if (err.code === 'ECONNABORTED') {
-    return 'Request timed out while uploading or running inference. If using Render free tier, wait 30s for cold-start and retry.'
+    return 'Request timed out while uploading or processing. If the service just woke up, wait ~30s and retry.'
   }
   if (err.message === 'Network Error') {
-    return 'Cannot reach AI backend server. Start the local backend or set your Render server URL in Header -> Server Settings.'
+    return 'Unable to reach the detection service right now. Please wait a moment and retry.'
   }
   return err.message || fallback
 }

@@ -463,7 +463,7 @@ export default function LocoPilotSection({ onExitToConsole, soundEnabled = true 
               <div className="absolute bottom-3 left-3 right-3 pointer-events-none flex items-center justify-between text-[11px] font-mono text-slate-300 bg-slate-950/80 p-2 rounded-lg border border-slate-800 backdrop-blur-md">
                 <span>GPS: 28°36'50.2"N 77°12'32.4"E</span>
                 <span className="text-cyan-400">SECTOR: NR-DELHI-AGRA-CORRIDOR-04</span>
-                <span>YOLOv8 INFERENCE: 32ms</span>
+                <span>DETECTION: ACTIVE</span>
               </div>
             </div>
 

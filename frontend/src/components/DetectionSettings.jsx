@@ -18,15 +18,12 @@ export default function DetectionSettings({ settings, onChange, disabled }) {
       <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Inference Telemetry
+            Detection Settings
           </p>
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
-            Threshold & Model Calibration
+            Sensitivity & Display Calibration
           </p>
         </div>
-        <span className="text-[11px] font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 px-2 py-0.5 rounded font-semibold">
-          YOLOv8 Edge Engine
-        </span>
       </div>
 
       {/* Confidence threshold & Presets */}

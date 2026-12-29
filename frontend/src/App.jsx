@@ -13,7 +13,7 @@ import AlertSection from './components/AlertSection'
 import HistorySection from './components/HistorySection'
 import LiveCameraSection from './components/LiveCameraSection'
 import LocoPilotSection from './components/LocoPilotSection'
-import { ShieldAlert, Zap, Radio, Train, Camera, History, CheckCircle2 } from 'lucide-react'
+import { ShieldAlert, Radio, Train, Camera, History, CheckCircle2 } from 'lucide-react'
 
 // Default danger zone — horizontal strip 35–65% of image height
 const DEFAULT_ZONE = [
@@ -373,29 +373,17 @@ export default function App() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* ── Operational Quick Telemetry Strip (Enterprise KPI Tiles) ── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {/* ── Operational Quick Summary Tiles ── */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="enterprise-card p-3.5 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">FEED CHANNEL</p>
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">ACTIVE MODE</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : 'Audit Register'}
+                {activeTab === 'image' ? 'Image Analysis' : activeTab === 'video' ? 'Video Analysis' : activeTab === 'live' ? 'Live Camera Feed' : activeTab === 'loco' ? 'Driver Advisory View' : 'Inspection History'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
               {activeTab === 'live' ? <Camera className="w-4 h-4 text-red-600 dark:text-red-400" /> : activeTab === 'loco' ? <Train className="w-4 h-4 text-blue-600 dark:text-blue-400" /> : activeTab === 'history' ? <History className="w-4 h-4 text-slate-600 dark:text-slate-400" /> : <Radio className="w-4 h-4" />}
-            </div>
-          </div>
-
-          <div className="enterprise-card p-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">NEURAL MODEL</p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
-                YOLOv8 Edge Neural Engine
-              </p>
-            </div>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <Zap className="w-4 h-4" />
             </div>
           </div>
 
@@ -405,9 +393,9 @@ export default function App() {
             title="Open Historical Log"
           >
             <div>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">INSPECTIONS AUDITED</p>
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">INSPECTIONS LOGGED</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
-                {animatedInspections} Verified Records
+                {animatedInspections} Checked
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300">
@@ -421,7 +409,7 @@ export default function App() {
             title="Inspect Critical Incidents in Audit Log"
           >
             <div>
-              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">PERIMETER HAZARDS</p>
+              <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">HAZARD ALERTS</p>
               <p className="text-sm font-semibold text-red-600 dark:text-red-400 mt-0.5 font-mono">
                 {animatedThreats} Flagged Threats
               </p>
@@ -619,13 +607,13 @@ export default function App() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-1">
                           <p className="text-[11px] font-mono text-blue-700 dark:text-blue-400 font-bold uppercase">
-                            1. Neural Vision Engine
+                            1. Automated Track Vision
                           </p>
                           <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                            YOLOv8 Real-Time Tensor Model
+                            Real-Time Wildlife Detection
                           </p>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Detects 10 protected wildlife and livestock classes with dynamic bounding confidence.
+                            Identifies 10 wildlife and livestock species with confidence scoring across images, videos, and live feeds.
                           </p>
                         </div>
 
