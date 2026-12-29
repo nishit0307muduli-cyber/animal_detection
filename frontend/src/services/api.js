@@ -12,26 +12,34 @@ const normalizeHostUrl = (raw) => {
   return clean
 }
 
-const isVercelFrontendHost = (url) => {
+const isSameFrontendHost = (url) => {
   if (!url || typeof window === 'undefined') return false
   try {
     const parsed = new URL(url)
-    return parsed.hostname.endsWith('.vercel.app') && parsed.hostname === window.location.hostname
+    return parsed.hostname === window.location.hostname && !parsed.hostname.endsWith('.onrender.com')
   } catch {
     return false
   }
 }
 
-// Get configured backend URL from localStorage (RailVision AI), env, Vercel fallback, or relative path
+const isLocalOrBackendOrigin = (hostname) => {
+  if (!hostname) return true
+  if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.onrender.com')) {
+    return true
+  }
+  return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)
+}
+
+// Get configured backend URL from localStorage (RailVision AI), env, cloud fallback, or relative path
 export const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
     const rawCustom = localStorage.getItem('railvision_api_url') || localStorage.getItem('railguard_api_url')
     const normalized = normalizeHostUrl(rawCustom)
-    if (normalized && !isVercelFrontendHost(normalized)) {
+    if (normalized && !isSameFrontendHost(normalized)) {
       return normalized
     }
-    // Auto-clear mistakenly saved Vercel frontend URL so default cloud backend takes over
-    if (rawCustom && isVercelFrontendHost(normalized)) {
+    // Auto-clear mistakenly saved frontend URL so default cloud backend takes over
+    if (rawCustom && isSameFrontendHost(normalized)) {
       localStorage.removeItem('railvision_api_url')
       localStorage.removeItem('railguard_api_url')
     }
@@ -39,7 +47,7 @@ export const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_URL) {
     return normalizeHostUrl(import.meta.env.VITE_API_URL)
   }
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+  if (typeof window !== 'undefined' && !isLocalOrBackendOrigin(window.location.hostname)) {
     return DEFAULT_CLOUD_API_URL
   }
   return ''
@@ -48,7 +56,7 @@ export const getApiBaseUrl = () => {
 export const setApiBaseUrl = (url) => {
   if (typeof window !== 'undefined') {
     const normalized = normalizeHostUrl(url)
-    if (!normalized || isVercelFrontendHost(normalized)) {
+    if (!normalized || isSameFrontendHost(normalized)) {
       localStorage.removeItem('railvision_api_url')
       localStorage.removeItem('railguard_api_url')
     } else {
@@ -174,38 +182,4 @@ export const getResults = (jobId) => api.get(`/results/${jobId}`)
 export const downloadUrl = (jobId) => {
   const base = getApiBaseUrl()
   return `${base}/api/download/${jobId}`
-}
-
-// ── Independent Module 1: Traffic Sign AI ───────────────────────────────────
-export const getTrafficSignHealth = (timeout = 25000) =>
-  api.get('/traffic-sign/health', { timeout })
-
-export const detectTrafficSignImage = (file, settings = {}, options = {}) => {
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('confidence', settings.confidence ?? 0.35)
-  fd.append('show_labels', settings.showLabels ?? true)
-  fd.append('show_conf', settings.showConf ?? true)
-  fd.append('return_image', options.returnImage ?? true)
-  fd.append('fast_mode', options.fastMode ?? false)
-  return api.post('/traffic-sign/detect/image', fd, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
-}
-
-// ── Independent Module 2: Traffic Signal AI ─────────────────────────────────
-export const getTrafficSignalHealth = (timeout = 25000) =>
-  api.get('/traffic-signal/health', { timeout })
-
-export const detectTrafficSignalImage = (file, settings = {}, options = {}) => {
-  const fd = new FormData()
-  fd.append('file', file)
-  fd.append('confidence', settings.confidence ?? 0.35)
-  fd.append('show_labels', settings.showLabels ?? true)
-  fd.append('show_conf', settings.showConf ?? true)
-  fd.append('return_image', options.returnImage ?? true)
-  fd.append('fast_mode', options.fastMode ?? false)
-  return api.post('/traffic-signal/detect/image', fd, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
 }

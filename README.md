@@ -6,8 +6,8 @@
 [![Frontend](https://img.shields.io/badge/React_18-TailwindCSS_3.4-61DAFB.svg)](https://reactjs.org)
 [![Compliance](https://img.shields.io/badge/Compliance-NGT_Corridor_Directives-emerald.svg)](#)
 
-> **Autonomous Vision-Based Early Warning System for Railway Networks & Wildlife Corridors**  
-> Formulated for Railway Ministries (e.g., Indian Railways, Ministry of Transport), Wildlife Conservators, and Divisional Station Master Operations.
+> **Autonomous Vision-Based Early Warning Prototype for Railway Networks & Wildlife Corridors**  
+> Designed for trackside wildlife hazard detection research, wildlife conservators, and corridor monitoring workflows.
 
 ---
 
@@ -33,13 +33,13 @@ $$\text{ESD} = \frac{v^2}{2a} + v \cdot t_{\text{reaction}}$$
 
 ---
 
-## ✨ Enterprise & Ministry Features
+## ✨ Core System Features
 
 | Feature | Institutional Benefit |
 |---|---|
 | 🚨 **Dynamic Polygon Danger Zone** | User-configurable track boundary & ballast bed envelope; distinguishes between safe trackside grazing and imminent track incursion |
 | 🛡️ **Dual-Channel Alert Dispatch** | Instant simultaneous transmission to Loco-Pilot In-Cab HUD/audio alarm and Station Master operations dashboard |
-| 📋 **Ministry Incident Dossier** | One-click export of structured JSON & CSV audit dossiers with GPS chainage, division codes, and stopping margin calculations |
+| 📋 **Incident Audit Dossier** | One-click export of structured JSON & CSV audit dossiers with GPS chainage, division codes, and stopping margin calculations |
 | 📱 **Cross-Platform Mobile Live Cam** | Instant rear/front camera selection for track inspection officers walking the line with mobile devices |
 | 📊 **Full Audit Trail & Telemetry** | Persistent inspection history, Recharts confidence distribution, and temporal video timeline analysis |
 | ☁️ **Cloud Native & Edge Ready** | Operates on low-power trackside edge compute or centralized cloud (Docker containerized on Render/Vercel) |

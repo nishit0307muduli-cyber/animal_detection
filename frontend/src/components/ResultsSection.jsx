@@ -60,8 +60,8 @@ function ImageResults({ result, previewUrl }) {
 
     const report = {
       system: 'RailVision AI — Autonomous Railway Safety & Obstruction Platform',
-      version: '2.4.0 (Government & Enterprise Tier)',
-      dossier_type: 'OFFICIAL_RAILWAY_INCIDENT_AUDIT_DOSSIER',
+      version: '2.4.0 (Research Prototype)',
+      dossier_type: 'RAILWAY_INCIDENT_AUDIT_DOSSIER',
       timestamp: new Date().toISOString(),
       station_master_dispatch: {
         division_code: 'NR-DLI-SEC04',
@@ -87,9 +87,8 @@ function ImageResults({ result, previewUrl }) {
       },
       detections: result.detections,
       image_dimensions: result.image_size,
-      statutory_compliance: {
-        ngt_wildlife_mandate_compliant: true,
-        zero_accident_vision_mission: 'Aligned with Ministry of Railways Safety Framework',
+      safety_metadata: {
+        prototype_disclaimer: 'Research prototype — NOT a certified government or railway safety system.',
       },
     }
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
@@ -349,10 +348,10 @@ function ImageResults({ result, previewUrl }) {
           <button
             onClick={downloadJsonReport}
             className="btn-secondary text-xs py-2 px-3.5"
-            title="Download Ministry of Railways Formatted Incident Dossier"
+            title="Download Formatted Incident Dossier"
           >
             <FileJson className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-            <span>Export Official Statutory Dossier</span>
+            <span>Export Incident Dossier</span>
           </button>
         </div>
 

@@ -13,8 +13,6 @@ import AlertSection from './components/AlertSection'
 import HistorySection from './components/HistorySection'
 import LiveCameraSection from './components/LiveCameraSection'
 import LocoPilotSection from './components/LocoPilotSection'
-import TrafficSignSection from './components/TrafficSignSection'
-import TrafficSignalSection from './components/TrafficSignalSection'
 import { ShieldAlert, Zap, Radio, Train, Camera, History, CheckCircle2 } from 'lucide-react'
 
 // Default danger zone — horizontal strip 35–65% of image height
@@ -95,11 +93,14 @@ export default function App() {
   // 'online' | 'waking_up' | 'offline'
   const [backendStatus, setBackendStatus] = useState('waking_up')
   const failCountRef = useRef(0)
+  const healthInFlightRef = useRef(false)
 
   const checkBackend = useCallback(async (isManual = false) => {
+    if (healthInFlightRef.current && !isManual) return
+    healthInFlightRef.current = true
     try {
-      // 30s timeout on manual or waking check to allow Render free tier container spin-up
-      const timeout = isManual || backendStatus === 'waking_up' ? 30000 : 15000
+      // Allow up to 45s on initial/manual wake-up for Render free tier container spin-up
+      const timeout = isManual || backendStatus === 'waking_up' ? 45000 : 15000
       const res = await getHealth(timeout)
       if (res?.data?.status !== 'ok') {
         throw new Error('Unexpected health response from server')
@@ -118,15 +119,17 @@ export default function App() {
         err.response?.status === 503 ||
         err.message?.includes('Network Error')
 
-      if (isRenderSpinup && failCountRef.current < 5) {
+      if (isRenderSpinup && failCountRef.current < 8) {
         failCountRef.current += 1
         setBackendStatus('waking_up')
-      } else if (failCountRef.current < 2) {
+      } else if (failCountRef.current < 3) {
         failCountRef.current += 1
         setBackendStatus('waking_up')
       } else {
         setBackendStatus('offline')
       }
+    } finally {
+      healthInFlightRef.current = false
     }
   }, [backendStatus])
 
@@ -370,107 +373,13 @@ export default function App() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* ── 3-Module AI Navigation Bar (Distinct Module Icons) ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="tablist" aria-label="AI Detection Modules">
-          {[
-            {
-              id: 'animal',
-              targetTab: 'image',
-              isActive: activeTab !== 'traffic_sign' && activeTab !== 'traffic_signal',
-              title: 'Animal Detection Console',
-              subtitle: 'Track Wildlife & Perimeter AI',
-              badge: 'YOLOv8n • 10 Classes',
-              iconBg: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400',
-              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
-              icon: (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  <circle cx="9.2" cy="10" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="14.8" cy="10" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none" />
-                  <path d="M9.5 14.2c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2c.4.8-.3 1.6-1.2 1.4-.9-.2-1.7-.2-2.6 0-.9.2-1.6-.6-1.2-1.4z" fill="currentColor" stroke="none" />
-                </svg>
-              ),
-            },
-            {
-              id: 'traffic_sign',
-              targetTab: 'traffic_sign',
-              isActive: activeTab === 'traffic_sign',
-              title: 'Railway Sign Recognition',
-              subtitle: 'W/L, Speed, TSR Caution & Crossing',
-              badge: 'YOLOv8 • 8 Rail Signs',
-              iconBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400',
-              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
-              icon: (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
-                  <polygon points="12 3 21 19 3 19" />
-                  <path d="M12 10v4" />
-                  <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
-                </svg>
-              ),
-            },
-            {
-              id: 'traffic_signal',
-              targetTab: 'traffic_signal',
-              isActive: activeTab === 'traffic_signal',
-              title: 'Railway Signal Recognition',
-              subtitle: '4-Aspect & Semaphore Signal AI',
-              badge: 'YOLOv8 • 6 Signal Aspects',
-              iconBg: 'bg-slate-900 dark:bg-slate-950 border-slate-700 text-white',
-              activeRing: 'border-blue-600 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/35 ring-1 ring-blue-600/20',
-              icon: (
-                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5">
-                  <rect x="7" y="1.5" width="10" height="21" rx="4" stroke="currentColor" strokeWidth="1.6" />
-                  <circle cx="12" cy="5.5" r="1.5" fill="#f59e0b" />
-                  <circle cx="12" cy="9.8" r="1.5" fill="#22c55e" />
-                  <circle cx="12" cy="14.1" r="1.5" fill="#f59e0b" />
-                  <circle cx="12" cy="18.4" r="1.5" fill="#ef4444" />
-                </svg>
-              ),
-            },
-          ].map((mod) => (
-            <button
-              key={mod.id}
-              type="button"
-              role="tab"
-              aria-selected={mod.isActive}
-              onClick={() => handleTabChange(mod.targetTab)}
-              className={`enterprise-card p-3.5 flex items-center gap-3.5 text-left transition-all duration-150 cursor-pointer ${
-                mod.isActive
-                  ? mod.activeRing
-                  : 'hover:bg-slate-50/80 dark:hover:bg-slate-900/70'
-              }`}
-            >
-              <div className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 shadow-sm ${mod.iconBg}`}>
-                {mod.icon}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                    {mod.title}
-                  </span>
-                  {mod.isActive && (
-                    <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0" />
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                  {mod.subtitle}
-                </p>
-                <span className="inline-block mt-1 text-[10px] font-mono font-medium text-blue-700 dark:text-blue-400">
-                  {mod.badge}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-
         {/* ── Operational Quick Telemetry Strip (Enterprise KPI Tiles) ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="enterprise-card p-3.5 flex items-center justify-between">
             <div>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">FEED CHANNEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
-                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : activeTab === 'traffic_sign' ? 'Railway Sign AI' : activeTab === 'traffic_signal' ? 'Railway Signal AI' : 'Audit Register'}
+                {activeTab === 'image' ? 'Static Frame Sensor' : activeTab === 'video' ? 'Recorded CCTV Stream' : activeTab === 'live' ? 'Live Optical Stream' : activeTab === 'loco' ? 'Loco-Pilot DMI' : 'Audit Register'}
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -482,11 +391,7 @@ export default function App() {
             <div>
               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">NEURAL MODEL</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 font-mono">
-                {activeTab === 'traffic_sign'
-                  ? 'YOLOv8 Railway Sign Engine'
-                  : activeTab === 'traffic_signal'
-                  ? 'YOLOv8 Railway Signal Engine'
-                  : 'YOLOv8 Edge Neural Engine'}
+                YOLOv8 Edge Neural Engine
               </p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -550,18 +455,6 @@ export default function App() {
           /* Dedicated Loco-Pilot In-Cab Driver Machine Interface (DMI) View */
           <LocoPilotSection
             onExitToConsole={() => handleTabChange('image')}
-            soundEnabled={soundEnabled}
-          />
-        ) : activeTab === 'traffic_sign' ? (
-          /* Independent AI Module 01: Traffic Sign Detection & Recognition */
-          <TrafficSignSection
-            backendOnline={backendOnline}
-            soundEnabled={soundEnabled}
-          />
-        ) : activeTab === 'traffic_signal' ? (
-          /* Independent AI Module 02: Traffic Signal Detection & Aspect Recognition */
-          <TrafficSignalSection
-            backendOnline={backendOnline}
             soundEnabled={soundEnabled}
           />
         ) : (

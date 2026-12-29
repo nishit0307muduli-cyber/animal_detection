@@ -20,7 +20,7 @@ export default function GovtPitchModal({ isOpen, onClose }) {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/60 font-semibold uppercase">
-                GOVERNMENT & RAILWAY MINISTRY BRIEFING
+                RAILWAY SAFETY ARCHITECTURE BRIEFING
               </span>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 • EXECUTIVE ARCHITECTURE DOSSIER
@@ -96,8 +96,8 @@ export default function GovtPitchModal({ isOpen, onClose }) {
           <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 space-y-1 pl-2 font-mono text-[11px]">
             <li>Locomotive cattle-guard, traction motor, and pneumatic brake-pipe destruction ($1.5M - $3M per event).</li>
             <li>Critical derailment risk for high-speed passenger services (Vande Bharat / Rajdhani / Mail Express).</li>
-            <li>Direct compliance mandates under the National Green Tribunal (NGT) and Ministry of Environment & Forests.</li>
-            <li>Alignment with Indian Railways Zero-Accident Mission & Kavach Automatic Train Protection (ATP).</li>
+            <li>Supports wildlife conservation goals along railway forest corridors.</li>
+            <li>Research prototype exploring Automated Train Protection (ATP) integration concepts.</li>
           </ul>
         </div>
 
@@ -163,7 +163,7 @@ export default function GovtPitchModal({ isOpen, onClose }) {
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
               <Award className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>RDSO Specification Aligned</span>
+              <span>Research & Safety Prototype</span>
             </span>
             <span>•</span>
             <span className="font-mono text-slate-600 dark:text-slate-400">CENELEC EN 50126/128/129 Ready</span>

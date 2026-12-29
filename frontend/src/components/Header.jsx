@@ -96,9 +96,9 @@ export default function Header({
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                  <span>Ministry of Railways / RDSO Framework Aligned</span>
+                  <span>Railway Wildlife Corridor Safety Prototype</span>
                   <span className="text-slate-300 dark:text-slate-700">•</span>
-                  <span>Kavach Interop Ready</span>
+                  <span>Kavach Interop Concept</span>
                 </p>
               </div>
             </div>
@@ -198,14 +198,14 @@ export default function Header({
               </button>
             )}
 
-            {/* Official Institutional Dossier Modal Trigger */}
+            {/* Architecture & Safety Briefing Modal Trigger */}
             <button
               onClick={() => setShowPitchModal(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer"
-              title="Open Official Government Safety Briefing"
+              title="Open System Architecture & Safety Briefing"
             >
               <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Ministry Briefing</span>
+              <span>Safety Briefing</span>
             </button>
 
             {/* Indian Standard Time (IST) Clock */}
@@ -386,7 +386,7 @@ export default function Header({
         )}
       </header>
 
-      {/* Official Government Briefing Modal */}
+      {/* Architecture & Safety Briefing Modal */}
       <GovtPitchModal isOpen={showPitchModal} onClose={() => setShowPitchModal(false)} />
     </>
   )
